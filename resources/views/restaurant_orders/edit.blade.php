@@ -131,7 +131,7 @@
                 </div>
                 <div class="col-12 small text-muted mt-2">Tracked stock and the order balance will update when you save.</div>
             </div>
-            <div id="payment-warning" class="alert alert-danger py-2 mt-2 d-none" role="alert"></div>
+            <div id="payment-warning" class="alert alert-warning py-2 mt-2 d-none" role="status"></div>
 
             <div class="mt-4">
                 <button type="submit" class="btn btn-primary">Save order</button>
@@ -213,7 +213,7 @@ function initializeOrderEditor() {
         balanceDue.value = formatAmount(Math.max(0, total - paymentsReceived));
 
         if (total < paymentsReceived) {
-            paymentWarning.textContent = 'The new order total cannot be less than payments already received (' + formatAmount(paymentsReceived) + ').';
+            paymentWarning.textContent = 'Payments exceed the new order total by ' + formatAmount(paymentsReceived - total) + '. The difference is an overpayment; a refund is not issued automatically.';
             paymentWarning.classList.remove('d-none');
         } else {
             paymentWarning.textContent = '';

@@ -158,18 +158,24 @@ class RestaurantOrderStockTest extends TestCase
         $response = $this->put(route('restaurant-orders.update', $order), [
             'status' => 'Pending',
             'menu_item_id' => [$keptItem->id],
-            'quantity' => [2],
+            'quantity' => [3],
             'unit_price' => [2000],
             'order_item_id' => [$keptLine->id],
         ]);
 
         $response->assertRedirect(route('restaurant-orders.index'));
         $response->assertSessionHasNoErrors();
-        $this->assertSame(8, $keptItem->fresh()->stock_quantity);
+        $this->assertSame(7, $keptItem->fresh()->stock_quantity);
         $this->assertSame(5, $removedItem->fresh()->stock_quantity);
-        $this->assertSame('4000.00', $order->fresh()->subtotal);
-        $this->assertSame('4000.00', $order->fresh()->balance_amount);
+        $this->assertSame('6000.00', $order->fresh()->subtotal);
+        $this->assertSame('6000.00', $order->fresh()->balance_amount);
         $this->assertSame('Unpaid', $order->fresh()->payment_status);
+        $this->assertDatabaseHas('restaurant_order_items', [
+            'restaurant_order_id' => $order->id,
+            'menu_item_id' => $keptItem->id,
+            'quantity' => 3,
+            'total_price' => 6000,
+        ]);
         $this->assertDatabaseMissing('restaurant_order_items', ['id' => $removedLine->id]);
         $this->assertDatabaseMissing('stock_movements', [
             'menu_item_id' => $removedItem->id,
@@ -179,7 +185,7 @@ class RestaurantOrderStockTest extends TestCase
         ]);
     }
 
-    public function test_removal_is_rejected_without_changing_stock_when_total_would_fall_below_payments(): void
+    public function test_removal_updates_stock_and_keeps_payments_when_total_falls_below_amount_received(): void
     {
         $lodge = Lodge::create(['name' => 'Paid Removal Test Lodge']);
         $manager = User::factory()->create([
@@ -227,7 +233,7 @@ class RestaurantOrderStockTest extends TestCase
             'unit_price' => 2000,
             'total_price' => 4000,
         ]);
-        RestaurantOrderItem::create([
+        $removedLine = RestaurantOrderItem::create([
             'restaurant_order_id' => $order->id,
             'menu_item_id' => $removedItem->id,
             'quantity' => 1,
@@ -254,10 +260,16 @@ class RestaurantOrderStockTest extends TestCase
             'order_item_id' => [$keptLine->id],
         ]);
 
-        $response->assertSessionHasErrors('menu_item_id');
+        $response->assertRedirect(route('restaurant-orders.index'));
+        $response->assertSessionHasNoErrors();
         $this->assertSame(8, $keptItem->fresh()->stock_quantity);
-        $this->assertSame(4, $removedItem->fresh()->stock_quantity);
-        $this->assertSame('9000.00', $order->fresh()->subtotal);
-        $this->assertSame(2, $order->items()->count());
+        $this->assertSame(5, $removedItem->fresh()->stock_quantity);
+        $this->assertSame('4000.00', $order->fresh()->subtotal);
+        $this->assertSame('5000.00', $order->fresh()->paid_amount);
+        $this->assertSame('0.00', $order->fresh()->balance_amount);
+        $this->assertSame('Paid', $order->fresh()->payment_status);
+        $this->assertSame('5000.00', $order->payments()->firstOrFail()->amount);
+        $this->assertSame(1, $order->items()->count());
+        $this->assertDatabaseMissing('restaurant_order_items', ['id' => $removedLine->id]);
     }
 }

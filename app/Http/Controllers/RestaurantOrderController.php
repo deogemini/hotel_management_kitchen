@@ -390,12 +390,6 @@ class RestaurantOrderController extends Controller
                 ? (float) $paymentRows->whereIn('status', ['Paid', 'Partial'])->sum('amount')
                 : (float) $order->paid_amount, 2);
 
-            if ($paid > $newSubtotal) {
-                throw ValidationException::withMessages([
-                    'menu_item_id' => 'The new order total cannot be less than payments already received ('.number_format($paid, 2).').',
-                ]);
-            }
-
             $order->update([
                 'status' => $data['status'],
                 'subtotal' => $newSubtotal,
