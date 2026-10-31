@@ -209,6 +209,10 @@ class RestaurantOrderController extends Controller
         abort_unless(auth()->user()?->hasRole('hotel_manager'), 403);
 
         $restaurantOrder->load('items.menuItem', 'payments');
+        $paymentRows = $restaurantOrder->payments->whereIn('status', ['Paid', 'Partial']);
+        $paymentsReceived = round($restaurantOrder->payments->isNotEmpty()
+            ? (float) $paymentRows->sum('amount')
+            : (float) $restaurantOrder->paid_amount, 2);
         $existingMenuItemIds = $restaurantOrder->items->pluck('menu_item_id')->all();
         $menuItems = $this->lodgeQuery(MenuItem::query())
             ->where(fn ($query) => $query
@@ -218,7 +222,7 @@ class RestaurantOrderController extends Controller
             ->where(fn ($query) => $query->where('lodge_id', $restaurantOrder->lodge_id)->orWhereNull('lodge_id'))
             ->orderBy('category')->orderBy('name')->get();
 
-        return view('restaurant_orders.edit', compact('restaurantOrder', 'menuItems'));
+        return view('restaurant_orders.edit', compact('restaurantOrder', 'menuItems', 'paymentsReceived'));
     }
 
     public function update(Request $request, RestaurantOrder $restaurantOrder)
@@ -291,21 +295,28 @@ class RestaurantOrderController extends Controller
                 ->where('type', 'sale')
                 ->lockForUpdate()->get();
 
-            // Restore exactly the stock this order previously consumed. If a legacy order
-            // has incomplete movement history, restore its non-food lines that have no movement.
-            $restoredMenuItemIds = [];
-            foreach ($saleMovements->groupBy('menu_item_id') as $menuItemId => $movements) {
-                $menuItem = $menuItems->get((int) $menuItemId);
-                if ($menuItem) {
-                    $menuItem->stock_quantity += (int) $movements->sum('quantity');
-                    $menuItem->save();
-                    $restoredMenuItemIds[] = (int) $menuItemId;
-                }
-            }
+            // Restore stock consumed by the old order before applying its edited lines.
+            // Movement rows are authoritative when present; old orders may have no movement
+            // rows, and partially recorded history needs its missing quantity restored too.
+            $movementQuantities = $saleMovements->groupBy('menu_item_id')
+                ->map(fn ($movements) => (int) $movements->sum('quantity'));
             foreach ($oldItems->groupBy('menu_item_id') as $menuItemId => $items) {
                 $menuItem = $menuItems->get((int) $menuItemId);
-                if ($menuItem && $menuItem->category !== 'Food' && ! in_array((int) $menuItemId, $restoredMenuItemIds, true)) {
-                    $menuItem->stock_quantity += (int) $items->sum('quantity');
+                if (! $menuItem) {
+                    continue;
+                }
+
+                $movementQuantity = (int) ($movementQuantities[$menuItemId] ?? 0);
+                $orderedQuantity = (int) $items->sum('quantity');
+                $restoreQuantity = $movementQuantity;
+
+                if ($menuItem->category !== 'Food') {
+                    // For non-food items, fill any gap left by legacy/incomplete movement logs.
+                    $restoreQuantity = max($movementQuantity, $orderedQuantity);
+                }
+
+                if ($restoreQuantity > 0) {
+                    $menuItem->stock_quantity += $restoreQuantity;
                     $menuItem->save();
                 }
             }

@@ -41,6 +41,10 @@
                 $orderItemIds = old('order_item_id', $restaurantOrder->items->pluck('id')->all());
                 $orderQuantities = $restaurantOrder->items->groupBy('menu_item_id')->map(fn ($items) => $items->sum('quantity'));
                 $rowCount = max(count($menuItemIds), 1);
+                $initialTotal = 0;
+                foreach ($quantities as $index => $quantity) {
+                    $initialTotal += round((float) ($unitPrices[$index] ?? 0) * (int) $quantity, 2);
+                }
             @endphp
 
             <div class="row text-muted small fw-semibold d-none d-md-flex mb-1">
@@ -57,6 +61,7 @@
                         $selectedMenuItemId = (int) ($menuItemIds[$i] ?? 0);
                         $selectedOrderItemId = (int) ($orderItemIds[$i] ?? 0);
                         $existingLine = $restaurantOrder->items->firstWhere('id', $selectedOrderItemId);
+                        $lineTotal = round((float) ($unitPrices[$i] ?? 0) * (int) ($quantities[$i] ?? 0), 2);
                     @endphp
                     <div class="row g-2 align-items-center mb-2 order-item-row">
                         <input type="hidden" name="order_item_id[]" value="{{ $selectedOrderItemId ?: '' }}">
@@ -83,7 +88,7 @@
                             <input type="number" min="0" step="0.01" name="unit_price[]" class="form-control unit-price" value="{{ number_format((float) ($unitPrices[$i] ?? 0), 2, '.', '') }}" required aria-label="Unit price">
                         </div>
                         <div class="col-md-2">
-                            <input class="form-control line-total" value="0.00" readonly aria-label="Line total">
+                            <input class="form-control line-total" value="{{ number_format($lineTotal, 2, '.', '') }}" readonly aria-label="Line total">
                         </div>
                         <div class="col-md-1">
                             <button type="button" class="btn btn-outline-danger remove-order-item" aria-label="Remove item">&times;</button>
@@ -116,9 +121,15 @@
             <div class="row mt-3">
                 <div class="col-md-4 ms-auto">
                     <label for="order_total" class="form-label">New order total</label>
-                    <input id="order_total" class="form-control fw-bold" value="0.00" readonly>
+                    <input id="order_total" class="form-control fw-bold" value="{{ number_format($initialTotal, 2, '.', '') }}" data-payments-received="{{ number_format($paymentsReceived, 2, '.', '') }}" readonly>
+                    <div class="mt-2 text-muted">Payments received: <strong>{{ number_format($paymentsReceived, 2) }}</strong></div>
+                </div>
+                <div class="col-md-4">
+                    <label for="balance_due" class="form-label">Balance due after save</label>
+                    <input id="balance_due" class="form-control fw-bold" value="{{ number_format(max(0, $initialTotal - $paymentsReceived), 2, '.', '') }}" readonly>
                 </div>
             </div>
+            <div id="payment-warning" class="alert alert-danger py-2 mt-2 d-none" role="alert"></div>
 
             <div class="mt-4">
                 <button type="submit" class="btn btn-primary">Save order</button>
@@ -137,13 +148,17 @@ window.addEventListener('load', function () {
     const items = document.getElementById('order-items');
     const itemTemplate = document.getElementById('order-item-template');
     const orderTotal = document.getElementById('order_total');
+    const balanceDue = document.getElementById('balance_due');
+    const paymentWarning = document.getElementById('payment-warning');
+    const paymentsReceived = Number(orderTotal.dataset.paymentsReceived || 0);
+    const $ = window.jQuery;
 
     function formatAmount(amount) {
         return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function updateTotal() {
-        let total = 0;
+        let totalCents = 0;
 
         items.querySelectorAll('.order-item-row').forEach(function (row) {
             const item = row.querySelector('.menu-item-select');
@@ -155,18 +170,29 @@ window.addEventListener('load', function () {
             const stock = Number(selectedOption?.dataset.stock || 0);
             const isFood = selectedOption?.dataset.category === 'Food';
             const qty = Number(quantity.value || 0);
+            const amountCents = Math.round(price * qty * 100);
 
-            lineTotal.value = formatAmount(price * qty);
-            total += price * qty;
+            lineTotal.value = formatAmount(amountCents / 100);
+            totalCents += amountCents;
 
-            if (!isFood && stock > 0) {
-                quantity.max = stock;
+            if (selectedOption && !isFood) {
+                quantity.max = String(stock);
             } else {
                 quantity.removeAttribute('max');
             }
         });
 
+        const total = totalCents / 100;
         orderTotal.value = formatAmount(total);
+        balanceDue.value = formatAmount(Math.max(0, total - paymentsReceived));
+
+        if (total < paymentsReceived) {
+            paymentWarning.textContent = 'The new order total cannot be less than payments already received (' + formatAmount(paymentsReceived) + ').';
+            paymentWarning.classList.remove('d-none');
+        } else {
+            paymentWarning.textContent = '';
+            paymentWarning.classList.add('d-none');
+        }
     }
 
     function bindRow(row) {
@@ -177,7 +203,6 @@ window.addEventListener('load', function () {
             updateTotal();
         }
         select.addEventListener('change', selectPrice);
-        $(select).on('changed.bs.select', selectPrice);
         unitPrice.addEventListener('input', updateTotal);
         row.querySelector('.quantity-input').addEventListener('input', updateTotal);
         row.querySelector('.remove-order-item').addEventListener('click', function () {
@@ -186,7 +211,9 @@ window.addEventListener('load', function () {
                 row.querySelector('.quantity-input').value = '';
                 row.querySelector('.unit-price').value = '0.00';
                 row.querySelector('input[name="order_item_id[]"]').value = '';
-                $(row.querySelector('.menu-item-select')).selectpicker('refresh');
+                if ($ && $.fn && $.fn.selectpicker) {
+                    $(row.querySelector('.menu-item-select')).selectpicker('refresh');
+                }
             } else {
                 row.remove();
             }
@@ -195,14 +222,18 @@ window.addEventListener('load', function () {
     }
 
     items.querySelectorAll('.order-item-row').forEach(function (row) {
-        $(row.querySelector('.menu-item-select')).selectpicker();
+        if ($ && $.fn && $.fn.selectpicker) {
+            $(row.querySelector('.menu-item-select')).selectpicker();
+        }
         bindRow(row);
     });
 
     document.getElementById('add-order-item').addEventListener('click', function () {
         const row = itemTemplate.content.firstElementChild.cloneNode(true);
         items.appendChild(row);
-        $(row.querySelector('.menu-item-select')).selectpicker();
+        if ($ && $.fn && $.fn.selectpicker) {
+            $(row.querySelector('.menu-item-select')).selectpicker();
+        }
         bindRow(row);
         updateTotal();
     });
