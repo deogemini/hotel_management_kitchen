@@ -96,6 +96,7 @@
                     </div>
                 @endfor
             </div>
+            <div id="empty-order-warning" class="alert alert-warning py-2 d-none" role="status">An order must keep at least one item. Add an item before saving.</div>
 
             <template id="order-item-template">
                 <div class="row g-2 align-items-center mb-2 order-item-row">
@@ -128,6 +129,7 @@
                     <label for="balance_due" class="form-label">Balance due after save</label>
                     <input id="balance_due" class="form-control fw-bold" value="{{ number_format(max(0, $initialTotal - $paymentsReceived), 2, '.', '') }}" readonly>
                 </div>
+                <div class="col-12 small text-muted mt-2">Tracked stock and the order balance will update when you save.</div>
             </div>
             <div id="payment-warning" class="alert alert-danger py-2 mt-2 d-none" role="alert"></div>
 
@@ -144,14 +146,36 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
 <script>
-window.addEventListener('load', function () {
+(function () {
+function initializeOrderEditor() {
     const items = document.getElementById('order-items');
     const itemTemplate = document.getElementById('order-item-template');
     const orderTotal = document.getElementById('order_total');
     const balanceDue = document.getElementById('balance_due');
     const paymentWarning = document.getElementById('payment-warning');
+    const emptyOrderWarning = document.getElementById('empty-order-warning');
     const paymentsReceived = Number(orderTotal.dataset.paymentsReceived || 0);
-    const $ = window.jQuery;
+    const jquery = window.jQuery;
+
+    function enhanceSelect(select) {
+        if (jquery && jquery.fn && jquery.fn.selectpicker) {
+            try {
+                jquery(select).selectpicker();
+            } catch (error) {
+                // Keep the native select usable if the optional plugin fails.
+            }
+        }
+    }
+
+    function refreshSelect(select) {
+        if (jquery && jquery.fn && jquery.fn.selectpicker) {
+            try {
+                jquery(select).selectpicker('refresh');
+            } catch (error) {
+                // The native select remains the source of the submitted value.
+            }
+        }
+    }
 
     function formatAmount(amount) {
         return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -159,6 +183,7 @@ window.addEventListener('load', function () {
 
     function updateTotal() {
         let totalCents = 0;
+        let hasSelectedItem = false;
 
         items.querySelectorAll('.order-item-row').forEach(function (row) {
             const item = row.querySelector('.menu-item-select');
@@ -171,6 +196,7 @@ window.addEventListener('load', function () {
             const isFood = selectedOption?.dataset.category === 'Food';
             const qty = Number(quantity.value || 0);
             const amountCents = Math.round(price * qty * 100);
+            hasSelectedItem = hasSelectedItem || Boolean(item.value && qty > 0);
 
             lineTotal.value = formatAmount(amountCents / 100);
             totalCents += amountCents;
@@ -193,52 +219,62 @@ window.addEventListener('load', function () {
             paymentWarning.textContent = '';
             paymentWarning.classList.add('d-none');
         }
-    }
 
-    function bindRow(row) {
-        const select = row.querySelector('.menu-item-select');
-        const unitPrice = row.querySelector('.unit-price');
-        function selectPrice() {
-            unitPrice.value = Number(select.selectedOptions[0]?.dataset.price || 0).toFixed(2);
-            updateTotal();
-        }
-        select.addEventListener('change', selectPrice);
-        unitPrice.addEventListener('input', updateTotal);
-        row.querySelector('.quantity-input').addEventListener('input', updateTotal);
-        row.querySelector('.remove-order-item').addEventListener('click', function () {
-            if (items.querySelectorAll('.order-item-row').length === 1) {
-                row.querySelector('.menu-item-select').value = '';
-                row.querySelector('.quantity-input').value = '';
-                row.querySelector('.unit-price').value = '0.00';
-                row.querySelector('input[name="order_item_id[]"]').value = '';
-                if ($ && $.fn && $.fn.selectpicker) {
-                    $(row.querySelector('.menu-item-select')).selectpicker('refresh');
-                }
-            } else {
-                row.remove();
-            }
-            updateTotal();
-        });
+        emptyOrderWarning.classList.toggle('d-none', hasSelectedItem);
     }
 
     items.querySelectorAll('.order-item-row').forEach(function (row) {
-        if ($ && $.fn && $.fn.selectpicker) {
-            $(row.querySelector('.menu-item-select')).selectpicker();
+        enhanceSelect(row.querySelector('.menu-item-select'));
+    });
+
+    items.addEventListener('change', function (event) {
+        if (!event.target.matches('.menu-item-select')) return;
+
+        const select = event.target;
+        const unitPrice = select.closest('.order-item-row').querySelector('.unit-price');
+        unitPrice.value = Number(select.selectedOptions[0]?.dataset.price || 0).toFixed(2);
+        updateTotal();
+    });
+
+    items.addEventListener('input', function (event) {
+        if (event.target.matches('.unit-price, .quantity-input')) {
+            updateTotal();
         }
-        bindRow(row);
+    });
+
+    items.addEventListener('click', function (event) {
+        const button = event.target.closest('.remove-order-item');
+        if (!button || !items.contains(button)) return;
+
+        const row = button.closest('.order-item-row');
+        if (items.querySelectorAll('.order-item-row').length === 1) {
+            const select = row.querySelector('.menu-item-select');
+            select.value = '';
+            row.querySelector('.quantity-input').value = '';
+            row.querySelector('.unit-price').value = '0.00';
+            row.querySelector('input[name="order_item_id[]"]').value = '';
+            refreshSelect(select);
+        } else {
+            row.remove();
+        }
+        updateTotal();
     });
 
     document.getElementById('add-order-item').addEventListener('click', function () {
         const row = itemTemplate.content.firstElementChild.cloneNode(true);
         items.appendChild(row);
-        if ($ && $.fn && $.fn.selectpicker) {
-            $(row.querySelector('.menu-item-select')).selectpicker();
-        }
-        bindRow(row);
+        enhanceSelect(row.querySelector('.menu-item-select'));
         updateTotal();
     });
 
     updateTotal();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeOrderEditor, { once: true });
+} else {
+    initializeOrderEditor();
+}
+})();
 </script>
 @endpush
