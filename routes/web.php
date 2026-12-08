@@ -67,6 +67,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('guests', GuestController::class);
         Route::get('guests/{guest}/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
         Route::post('guests/{guest}/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+    });
+
+    Route::middleware('permission:guests.manage,companies.manage')->group(function () {
         Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
         Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
         Route::get('invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
@@ -75,7 +78,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:companies.manage')->group(function () {
-        Route::resource('companies', \App\Http\Controllers\CompanyController::class)->except(['show', 'destroy']);
+        Route::get('companies/{company}/invoices/create', [InvoiceController::class, 'createForCompany'])->name('companies.invoices.create');
+        Route::post('companies/{company}/invoices', [InvoiceController::class, 'storeForCompany'])->name('companies.invoices.store');
+        Route::resource('companies', \App\Http\Controllers\CompanyController::class)->except(['destroy']);
     });
 
     Route::middleware('permission:bookings.manage')->group(function () {

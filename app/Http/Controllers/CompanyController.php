@@ -11,11 +11,25 @@ class CompanyController extends Controller
     {
         $companies = Company::visibleTo(auth()->user())
             ->with('performedBy')
-            ->withCount('invoices')
+            ->withCount(['invoices' => fn ($query) => $query->when(
+                ! auth()->user()->hasRole('hotel_manager'),
+                fn ($query) => $query->where('lodge_id', auth()->user()->lodge_id)
+            )])
             ->orderBy('name')
             ->get();
 
         return view('companies.index', compact('companies'));
+    }
+
+    public function show(Company $company)
+    {
+        $this->authorizeCompany($company);
+        $company->load(['invoices' => fn ($query) => $query
+            ->with('performedBy')
+            ->when(! auth()->user()->hasRole('hotel_manager'), fn ($query) => $query->where('lodge_id', auth()->user()->lodge_id))
+            ->latest('id')]);
+
+        return view('companies.show', compact('company'));
     }
 
     public function create()

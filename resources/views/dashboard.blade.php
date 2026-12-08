@@ -171,10 +171,10 @@
             </div>
             <div class="card-body">
                 <table class="table table-sm">
-                    <thead><tr><th>Receipt</th><th>Guest</th><th>Amount</th><th>Last action by</th></tr></thead>
+                    <thead><tr><th>Receipt</th><th>Customer</th><th>Amount</th><th>Last action by</th></tr></thead>
                     <tbody>
                     @forelse($recentPayments as $payment)
-                        <tr><td>{{ $payment->payment_number }}</td><td>{{ $payment->guest?->full_name ?? '-' }}</td><td>{{ number_format($payment->amount, 2) }}</td>@include('partials.performed_by_cell', ['record' => $payment])</tr>
+                        <tr><td>{{ $payment->payment_number }}</td><td>{{ $payment->customerName() }}</td><td>{{ number_format($payment->amount, 2) }}</td>@include('partials.performed_by_cell', ['record' => $payment])</tr>
                     @empty
                         <tr><td colspan="4" class="text-muted">No payments recorded.</td></tr>
                     @endforelse

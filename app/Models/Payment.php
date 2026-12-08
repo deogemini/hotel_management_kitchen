@@ -79,6 +79,10 @@ class Payment extends Model
 
     public function customerName(): string
     {
+        if ($this->invoice) {
+            return $this->invoice->bill_to['name'] ?? $this->invoice->guest?->full_name ?? '-';
+        }
+
         if ($this->restaurantOrder) {
             return $this->restaurantOrder->guest?->full_name
                 ?? $this->restaurantOrder->walk_in_customer_name

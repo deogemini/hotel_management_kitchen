@@ -181,7 +181,7 @@
 </table>
 @else
 <table class="table table-hover"><thead><tr>
-@if($type === 'payments')<th>Receipt</th><th>Guest</th><th>Method</th><th>Amount</th><th>Date</th><th>Received by</th>@endif
+@if($type === 'payments')<th>Receipt</th><th>Customer</th><th>Method</th><th>Amount</th><th>Date</th><th>Received by</th>@endif
 @if($type === 'bookings')<th>Booking</th><th>Guest</th><th>Room</th><th>Status</th><th>Total</th><th>Balance</th><th>Last action by</th>@endif
 @if($type === 'rooms')<th>Room</th><th>Type</th><th>Status</th><th>Price</th><th>Last action by</th>@endif
 @if($type === 'guests')<th>Name</th><th>Phone</th><th>Email</th><th>Bookings</th><th>Last action by</th>@endif
@@ -192,7 +192,7 @@
 </tr></thead><tbody>
 @if($type === 'orders' && $rows->isEmpty())<tr><td colspan="6" class="text-center text-muted py-4">No restaurant orders have an order date between {{ $startDate }} and {{ $endDate }}. This report filters by the order date.</td></tr>@endif
 @foreach($rows as $row)<tr>
-@if($type === 'payments')<td>{{ $row->payment_number }}</td><td>{{ $row->guest?->full_name }}</td><td>{{ $row->payment_method }}</td><td>{{ number_format($row->amount, 2) }}</td><td>{{ $row->paid_at?->format('Y-m-d') }}</td><td>{{ $row->performedBy?->name ?? 'Not recorded' }}</td>@endif
+@if($type === 'payments')<td>{{ $row->payment_number }}</td><td>{{ $row->customerName() }}</td><td>{{ $row->payment_method }}</td><td>{{ number_format($row->amount, 2) }}</td><td>{{ $row->paid_at?->format('Y-m-d') }}</td><td>{{ $row->performedBy?->name ?? 'Not recorded' }}</td>@endif
 @if($type === 'bookings')<td>{{ $row->booking_number }}</td><td>{{ $row->guest?->full_name }}</td><td>{{ $row->room?->room_number }}</td><td>{{ $row->status }}</td><td>{{ number_format($row->room_total, 2) }}</td><td>{{ number_format($row->balance_amount, 2) }}</td><td>{{ $row->performedBy?->name ?? 'Not recorded' }}</td>@endif
 @if($type === 'rooms')<td>{{ $row->room_number }}</td><td>{{ $row->room_type }}</td><td>{{ $row->status }}</td><td>{{ number_format($row->price_per_night, 2) }}</td><td>{{ $row->performedBy?->name ?? 'Not recorded' }}</td>@endif
 @if($type === 'guests')<td>{{ $row->full_name }}</td><td>{{ $row->phone_number }}</td><td>{{ $row->email }}</td><td>{{ $row->bookings_count }}</td><td>{{ $row->performedBy?->name ?? 'Not recorded' }}</td>@endif

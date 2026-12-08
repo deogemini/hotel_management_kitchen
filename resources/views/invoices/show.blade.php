@@ -4,14 +4,15 @@
 <div class="d-flex flex-wrap gap-2 mb-3">
 @include('invoices._owner_actions')
 @if(auth()->user()?->hasPermission('payments.manage'))<a class="btn btn-secondary" href="{{ route('payments.index') }}">Back to Payments</a>@endif
-<a class="btn btn-outline-primary" href="{{ route('guests.show', $invoice->guest_id) }}">Guest History</a>
+@if($invoice->guest_id)<a class="btn btn-outline-primary" href="{{ route('guests.show', $invoice->guest_id) }}">Guest History</a>@endif
+@if($invoice->company_id && auth()->user()?->hasPermission('companies.manage'))<a class="btn btn-outline-primary" href="{{ route('companies.show', $invoice->company_id) }}">Company Invoices</a>@endif
 <a class="btn btn-outline-secondary" href="{{ route('invoices.print', $invoice) }}">Print / Save PDF</a>
 @if(in_array($invoice->status, ['Unpaid', 'Partial']) && $invoice->balance_amount > 0 && auth()->user()?->hasPermission('payments.manage'))
 <a class="btn btn-primary" href="{{ route('payments.create', ['target_type' => 'invoice', 'target_id' => $invoice->id]) }}">Confirm Payment</a>
 @endif
 </div>
 <div class="card"><div class="card-body">
-<div class="row"><div class="col-md-6"><h5>Bill to</h5><p>{{ $invoice->bill_to['name'] ?? $invoice->guest?->full_name }}</p><p>Guest: {{ $invoice->guest?->full_name }}</p></div>
+<div class="row"><div class="col-md-6"><h5>Bill to</h5><p>{{ $invoice->bill_to['name'] ?? $invoice->guest?->full_name }}</p>@if($invoice->guest)<p>Guest: {{ $invoice->guest->full_name }}</p>@endif</div>
 <div class="col-md-6"><p>Date: {{ $invoice->issued_at?->format('Y-m-d') }} @if($invoice->due_date) | Due: {{ $invoice->due_date->format('Y-m-d') }} @endif</p><p><strong>Status: {{ $invoice->status }}</strong></p><p><strong>Last action by:</strong> {{ $invoice->performedBy?->name ?? 'Not recorded' }}</p></div></div>
 <div class="table-responsive"><table class="table"><thead><tr><th>Description</th><th>Quantity</th><th>Price</th><th>Amount</th></tr></thead><tbody>
 @foreach($invoice->items as $item)<tr><td>{{ $item->description }}</td><td>{{ $item->quantity }}</td><td>{{ number_format($item->unit_price, 2) }}</td><td>{{ number_format($item->total_price, 2) }}</td></tr>@endforeach

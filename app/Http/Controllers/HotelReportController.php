@@ -347,7 +347,7 @@ class HotelReportController extends Controller
     public function payments(Request $request)
     {
         [$startDate, $endDate] = $this->dateRange($request);
-        $rows = $this->lodgeQuery(Payment::with('guest', 'performedBy'), $request)
+        $rows = $this->lodgeQuery(Payment::with('guest', 'invoice', 'performedBy'), $request)
             ->whereIn('status', ['Paid', 'Partial'])
             ->whereBetween('paid_at', [$this->startOfDay($startDate), $this->endOfDay($endDate)])
             ->latest('paid_at')
@@ -510,9 +510,9 @@ class HotelReportController extends Controller
             ]],
             'payments' => [[
                 'title' => 'Payments',
-                'headings' => ['Receipt', 'Guest', 'Method', 'Amount', 'Date', 'Received by'],
+                'headings' => ['Receipt', 'Customer', 'Method', 'Amount', 'Date', 'Received by'],
                 'rows' => $rows->map(fn ($row) => [
-                    $row->payment_number, $row->guest?->full_name, $row->payment_method,
+                    $row->payment_number, $row->customerName(), $row->payment_method,
                     (float) $row->amount, $row->paid_at?->format('Y-m-d'),
                     $row->performedBy?->name ?? 'Not recorded',
                 ])->all(),

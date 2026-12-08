@@ -45,6 +45,11 @@ class Invoice extends Model
         return $this->belongsTo(Guest::class);
     }
 
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

@@ -24,10 +24,23 @@ class InvoiceController extends Controller
         $this->authorizeLodge($guest);
         $companies = Company::visibleTo(auth()->user())->orderBy('name')->get();
 
-        return view('invoices.create', compact('guest', 'companies'));
+        return view('invoices.create', ['guest' => $guest, 'companies' => $companies, 'company' => null, 'companyInvoiceOnly' => false]);
     }
 
-    private function invoiceData(Request $request): array
+    public function createForCompany(Company $company)
+    {
+        $this->authorizeLodge($company);
+        $company = Company::visibleTo(auth()->user())->findOrFail($company->id);
+
+        return view('invoices.create', [
+            'guest' => null,
+            'companies' => collect([$company]),
+            'company' => $company,
+            'companyInvoiceOnly' => true,
+        ]);
+    }
+
+    private function invoiceData(Request $request, ?Company $forcedCompany = null): array
     {
         $data = $request->validate([
             'billing_type' => 'required|in:guest,company',
@@ -47,7 +60,9 @@ class InvoiceController extends Controller
             'items.*.unit_price' => 'required|numeric|min:0.01|max:999999999.99|decimal:0,2',
         ]);
         $company = null;
-        if ($data['billing_type'] === 'company') {
+        if ($forcedCompany) {
+            $company = $forcedCompany;
+        } elseif ($data['billing_type'] === 'company') {
             $company = Company::visibleTo(auth()->user())->find($data['company_id']);
             if (! $company) {
                 throw ValidationException::withMessages(['company_id' => 'Choose an available registered company from the list.']);
@@ -71,10 +86,26 @@ class InvoiceController extends Controller
     {
         $this->authorizeLodge($guest);
         [$data, $company, $items, $total] = $this->invoiceData($request);
+        return $this->saveInvoice($data, $guest, $company, $items, $total);
+    }
+
+    public function storeForCompany(Request $request, Company $company)
+    {
+        $this->authorizeLodge($company);
+        $company = Company::visibleTo(auth()->user())->findOrFail($company->id);
+        $request->merge(['billing_type' => 'company', 'company_id' => $company->id]);
+        [$data, $company, $items, $total] = $this->invoiceData($request, $company);
+
+        return $this->saveInvoice($data, null, $company, $items, $total);
+    }
+
+    private function saveInvoice(array $data, ?Guest $guest, ?Company $company, $items, float $total)
+    {
         $invoice = DB::transaction(function () use ($data, $guest, $company, $items, $total) {
             $invoice = Invoice::create([
                 'invoice_number' => 'INV-'.now()->format('Ymd').'-'.Str::upper((string) Str::ulid()),
-                'guest_id' => $guest->id, 'lodge_id' => $guest->lodge_id,
+                'guest_id' => $guest?->id,
+                'lodge_id' => $guest?->lodge_id ?? $company?->lodge_id ?? auth()->user()->lodge_id,
                 'company_id' => $company?->id,
                 'bill_to' => $company ? $company->only(['name', 'tin', 'phone', 'email', 'address']) : $data['bill_to'],
                 'issuer_details' => InvoiceSetting::details(),
@@ -94,7 +125,7 @@ class InvoiceController extends Controller
     public function show(Invoice $invoice)
     {
         $this->authorizeLodge($invoice);
-        $invoice->load('guest', 'items', 'payments.performedBy', 'performedBy');
+        $invoice->load('guest', 'company', 'items', 'payments.performedBy', 'performedBy');
 
         return view('invoices.show', compact('invoice'));
     }
@@ -107,17 +138,24 @@ class InvoiceController extends Controller
     public function edit(Invoice $invoice)
     {
         $this->authorizeOwner();
-        $invoice->load('guest', 'items');
+        $invoice->load('guest', 'company', 'items');
         $guest = $invoice->guest;
         $companies = Company::visibleTo(auth()->user())->orderBy('name')->get();
+        $companyInvoiceOnly = ! $guest && (bool) $invoice->company_id;
+        $company = $companyInvoiceOnly ? $invoice->company : null;
 
-        return view('invoices.create', compact('invoice', 'guest', 'companies'));
+        return view('invoices.create', compact('invoice', 'guest', 'companies', 'company', 'companyInvoiceOnly'));
     }
 
     public function update(Request $request, Invoice $invoice)
     {
         $this->authorizeOwner();
-        [$data, $company, $items, $total] = $this->invoiceData($request);
+        $invoice->loadMissing('company');
+        $forcedCompany = ! $invoice->guest_id && $invoice->company_id ? $invoice->company : null;
+        if ($forcedCompany) {
+            $request->merge(['billing_type' => 'company', 'company_id' => $forcedCompany->id]);
+        }
+        [$data, $company, $items, $total] = $this->invoiceData($request, $forcedCompany);
         DB::transaction(function () use ($invoice, $data, $company, $items, $total) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             if ($total < (float) $invoice->paid_amount) {
@@ -151,6 +189,7 @@ class InvoiceController extends Controller
     {
         $this->authorizeOwner();
         $guestId = $invoice->guest_id;
+        $companyId = $invoice->company_id;
         DB::transaction(function () use ($invoice) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             if ($invoice->paid_amount > 0 || $invoice->payments()->exists()) {
@@ -160,13 +199,15 @@ class InvoiceController extends Controller
             $invoice->delete();
         });
 
-        return redirect()->route('guests.show', $guestId)->with('success', 'Invoice deleted.');
+        return $guestId
+            ? redirect()->route('guests.show', $guestId)->with('success', 'Invoice deleted.')
+            : redirect()->route('companies.show', $companyId)->with('success', 'Invoice deleted.');
     }
 
     public function print(Invoice $invoice)
     {
         $this->authorizeLodge($invoice);
-        $invoice->load('guest', 'booking.room', 'items', 'payments');
+        $invoice->load('guest', 'company', 'booking.room', 'items', 'payments');
         $issuer = $invoice->issuer_details ?? InvoiceSetting::details();
         $billTo = $invoice->bill_to ?? ['name' => $invoice->guest?->full_name, 'phone' => $invoice->guest?->phone_number,
             'email' => $invoice->guest?->email, 'address' => $invoice->guest?->address];

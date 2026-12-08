@@ -89,7 +89,7 @@ class DashboardController extends Controller
                 ->limit(8)
                 ->get();
         }
-        $recentPayments = $this->lodgeQuery(Payment::with('guest', 'performedBy'))->latest('paid_at')->limit(8)->get();
+        $recentPayments = $this->lodgeQuery(Payment::with('guest', 'invoice', 'performedBy'))->latest('paid_at')->limit(8)->get();
         $pendingKitchenOrders = $this->lodgeQuery(RestaurantOrder::with('items.menuItem', 'room', 'performedBy'))
             ->whereHas('items.menuItem', fn ($query) => $query->where('category', 'Food'))
             ->whereIn('status', ['Pending', 'Preparing'])

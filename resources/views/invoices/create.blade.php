@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 @section('content')
 @php($editing = isset($invoice) && $invoice->exists)
-<h1 class="h3 mb-3">{{ $editing ? 'Edit Invoice' : 'Create Invoice' }} - {{ $guest->full_name }}</h1>
-<form method="POST" action="{{ $editing ? route('invoices.update', $invoice) : route('invoices.store', $guest) }}">@csrf @if($editing) @method('PUT') @endif
+<h1 class="h3 mb-3">{{ $editing ? 'Edit Invoice' : 'Create Invoice' }} - {{ $companyInvoiceOnly ? $company->name : $guest->full_name }}</h1>
+<form method="POST" action="{{ $editing ? route('invoices.update', $invoice) : ($companyInvoiceOnly ? route('companies.invoices.store', $company) : route('invoices.store', $guest)) }}">@csrf @if($editing) @method('PUT') @endif
 @if($editing)
 <div class="card border-primary mb-3">
     <div class="card-body">
@@ -17,13 +17,18 @@
 </div>
 @endif
 <div class="card"><div class="card-body"><h4>Bill to</h4>
+@if($companyInvoiceOnly)
+<input type="hidden" name="billing_type" value="company"><input type="hidden" name="company_id" value="{{ $company->id }}">
+<div class="border rounded p-3 mb-3"><strong>{{ $company->name }}</strong>@if($company->tin)<div>TIN: {{ $company->tin }}</div>@endif @if($company->phone)<div>{{ $company->phone }}</div>@endif @if($company->email)<div>{{ $company->email }}</div>@endif @if($company->address)<div>{{ $company->address }}</div>@endif</div>
+@else
 <label for="billing-type" class="form-label">Use customer or company details</label>
 <select id="billing-type" name="billing_type" class="form-select mb-3"><option value="guest" @selected(old('billing_type', ($invoice->company_id ?? null) ? 'company' : 'guest') !== 'company')>Customer details</option><option value="company" @selected(old('billing_type', ($invoice->company_id ?? null) ? 'company' : 'guest') === 'company')>Registered company / organization</option></select>
-<div id="company-fields"><label for="company-id" class="form-label">Company / organization</label><select id="company-id" name="company_id" class="form-select"><option value="">Choose company / organization</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(old('company_id', $invoice->company_id ?? null) == $company->id)>{{ $company->name }} — {{ $company->tin }}</option>@endforeach</select><p class="mt-2">The registered company details will appear on the invoice. @if(auth()->user()?->hasPermission('companies.manage'))<a href="{{ route('companies.create') }}" target="_blank" rel="noopener">Register a company</a>@endif (reload this page afterward).</p></div>
+<div id="company-fields"><label for="company-id" class="form-label">Company / organization</label><select id="company-id" name="company_id" class="form-select"><option value="">Choose company / organization</option>@foreach($companies as $availableCompany)<option value="{{ $availableCompany->id }}" @selected(old('company_id', $invoice->company_id ?? null) == $availableCompany->id)>{{ $availableCompany->name }} — {{ $availableCompany->tin }}</option>@endforeach</select><p class="mt-2">The registered company details will appear on the invoice. @if(auth()->user()?->hasPermission('companies.manage'))<a href="{{ route('companies.create') }}" target="_blank" rel="noopener">Register a company</a>@endif (reload this page afterward).</p></div>
 <div id="guest-fields" class="row">
 @foreach(['name' => ['Customer name', $guest->full_name], 'tin' => ['TIN number', ''], 'phone' => ['Phone', $guest->phone_number], 'email' => ['Email', $guest->email], 'address' => ['Address / location', $guest->address]] as $field => [$label, $value])
 <div class="col-md-6 mb-3"><label class="form-label" for="bill-{{ $field }}">{{ $label }}</label><input class="form-control" id="bill-{{ $field }}" name="bill_to[{{ $field }}]" value="{{ old('bill_to.'.$field, $editing ? ($invoice->bill_to[$field] ?? $value) : $value) }}" type="{{ $field === 'email' ? 'email' : 'text' }}"></div>
 @endforeach</div>
+@endif
 <div class="row"><div class="col-md-6 mb-3"><label class="form-label" for="issued-at">Invoice date</label><input type="date" id="issued-at" name="issued_at" class="form-control" value="{{ old('issued_at', $editing ? $invoice->issued_at?->toDateString() : now()->toDateString()) }}" required></div><div class="col-md-6 mb-3"><label class="form-label" for="due-date">Due date</label><input type="date" id="due-date" name="due_date" class="form-control" value="{{ old('due_date', $editing ? $invoice->due_date?->toDateString() : now()->addDays(7)->toDateString()) }}"></div></div>
 </div></div>
 <div class="card"><div class="card-body"><h4>Invoice items</h4><p>Enter the charges for this invoice. Existing bookings and service bills are not automatically added.</p>
@@ -33,21 +38,23 @@
 @endforeach
 </tbody></table></div><button type="button" id="add-item" class="btn btn-outline-primary">Add Item</button><p class="text-end mt-3"><strong>Total: <span id="invoice-total">0.00</span></strong></p>
 <label class="form-label" for="notes">Additional notes (optional)</label><textarea id="notes" name="notes" class="form-control mb-3" maxlength="2000">{{ old('notes', $invoice->notes ?? '') }}</textarea>
-<button class="btn btn-primary">{{ $editing ? 'Save Changes' : 'Create Invoice' }}</button> <a class="btn btn-secondary" href="{{ $editing ? route('invoices.show', $invoice) : route('guests.show', $guest) }}">Cancel</a>
+<button class="btn btn-primary">{{ $editing ? 'Save Changes' : 'Create Invoice' }}</button> <a class="btn btn-secondary" href="{{ $editing ? route('invoices.show', $invoice) : ($companyInvoiceOnly ? route('companies.show', $company) : route('guests.show', $guest)) }}">Cancel</a>
 </div></div></form>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const type = document.getElementById('billing-type');
-    const toggle = () => {
-        const company = type.value === 'company';
-        document.getElementById('company-fields').hidden = !company;
-        document.getElementById('guest-fields').hidden = company;
-        document.getElementById('company-id').disabled = !company;
-        document.getElementById('company-id').required = company;
-        document.querySelectorAll('#guest-fields input').forEach(input => input.disabled = company);
-        document.getElementById('bill-name').required = !company;
-    };
-    type.addEventListener('change', toggle); toggle();
+    if (type) {
+        const toggle = () => {
+            const company = type.value === 'company';
+            document.getElementById('company-fields').hidden = !company;
+            document.getElementById('guest-fields').hidden = company;
+            document.getElementById('company-id').disabled = !company;
+            document.getElementById('company-id').required = company;
+            document.querySelectorAll('#guest-fields input').forEach(input => input.disabled = company);
+            document.getElementById('bill-name').required = !company;
+        };
+        type.addEventListener('change', toggle); toggle();
+    }
     const body = document.getElementById('invoice-items');
     let next = body.rows.length;
     const recalculate = () => {
