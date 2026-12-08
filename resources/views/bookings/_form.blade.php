@@ -1,6 +1,9 @@
 @csrf
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
+@endpush
 <div class="row">
-    <div class="col-md-6 mb-3"><label class="form-label">Guest</label><select name="guest_id" class="form-select" required>@foreach($guests as $guest)<option value="{{ $guest->id }}" @selected((int)old('guest_id', request('guest_id', $booking->guest_id))===$guest->id)>{{ $guest->full_name }} - {{ $guest->phone_number }}</option>@endforeach</select></div>
+    <div class="col-md-6 mb-3"><label class="form-label" for="guest_id">Guest</label><select id="guest_id" name="guest_id" class="selectpicker" data-live-search="true" data-width="100%" data-size="10" title="Search guest by name or phone" required>@foreach($guests as $guest)<option value="{{ $guest->id }}" @selected((int)old('guest_id', request('guest_id', $booking->guest_id))===$guest->id)>{{ $guest->full_name }} - {{ $guest->phone_number }}</option>@endforeach</select></div>
     <div class="col-md-6 mb-3"><label class="form-label">Room</label><select name="room_id" class="form-select" id="room_id">@foreach($rooms as $room)<option value="{{ $room->id }}" data-rate="{{ $room->price_per_night }}" @selected((int)old('room_id', $booking->room_id)===$room->id)>Room {{ $room->room_number }} - {{ $room->room_type }} - {{ number_format($room->price_per_night, 2) }}</option>@endforeach</select></div>
     <div class="col-md-3 mb-3"><label class="form-label">Check-In Date</label><input type="date" name="check_in_date" class="form-control" value="{{ old('check_in_date', optional($booking->check_in_date)->format('Y-m-d')) }}" required></div>
     <div class="col-md-3 mb-3"><label class="form-label">Check-Out Date</label><input type="date" name="check_out_date" class="form-control" value="{{ old('check_out_date', optional($booking->check_out_date)->format('Y-m-d')) }}" required></div>
@@ -48,3 +51,14 @@ document.addEventListener('DOMContentLoaded', function () {
     updateDepositLimit();
 });
 </script>
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
+<script>
+    if (window.jQuery && window.jQuery.fn.selectpicker) {
+        window.jQuery(function () {
+            window.jQuery('#guest_id').selectpicker();
+        });
+    }
+</script>
+@endpush
