@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotel-management-pwa-v2';
+const CACHE_NAME = 'hotel-management-pwa-v3';
 const OFFLINE_URL = new URL('offline.html', self.registration.scope).href;
 const PRECACHE_URLS = [
     OFFLINE_URL,

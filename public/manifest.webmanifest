@@ -8,8 +8,8 @@
     "scope": "./",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#f4f7fb",
-    "theme_color": "#0f2747",
+    "background_color": "#171916",
+    "theme_color": "#171916",
     "icons": [
         {
             "src": "./icons/hotel-192.png",

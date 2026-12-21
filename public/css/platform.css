@@ -122,3 +122,8 @@
 .register-steps li{display:grid;gap:3px;padding-left:34px;position:relative;counter-increment:step}
 .register-steps li:before{content:counter(step);position:absolute;left:0;top:0;width:22px;height:22px;border:1px solid rgba(229,196,134,.6);color:#e5c486;font-size:12px;display:grid;place-items:center}
 .register-steps span{opacity:.75;font-size:13px}
+
+/* HOTEL TANZANIA logo */
+.brand-logo{display:block;height:50px;width:auto}
+.brand-footer .brand-logo{height:58px}
+@media(max-width:600px){.brand-logo{height:42px}}

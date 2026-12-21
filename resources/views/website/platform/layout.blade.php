@@ -1,7 +1,5 @@
 @php
     $platformName = \App\Support\Branding::platformName();
-    [$brandTop, $brandBottom] = \App\Support\Branding::lockup($platformName);
-    $brandInitials = \App\Support\Branding::initials($platformName);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -13,6 +11,7 @@
     <meta name="description" content="@yield('description', 'Find hotels and lodges across Tanzania, check rates and send booking requests directly to the hotel on '.$platformName.'.')">
     <meta name="theme-color" content="#171916">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('icons/hotel-180.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -25,8 +24,7 @@
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="{{ route('platform.home') }}" aria-label="{{ $platformName }} home">
-                <span class="brand-mark" aria-hidden="true">{{ $brandInitials }}</span>
-                <span class="brand-text"><strong>{{ $brandTop }}</strong><small>{{ $brandBottom }}</small></span>
+                <img src="{{ asset('brand/logo.svg') }}" alt="{{ \App\Support\Branding::platformName() }}" class="brand-logo" width="150" height="50">
             </a>
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
                 <span class="sr-only">Open navigation</span><span></span><span></span><span></span>
@@ -52,8 +50,7 @@
         <div class="footer-main wrap">
             <div class="footer-about">
                 <a class="brand brand-footer" href="{{ route('platform.home') }}">
-                    <span class="brand-mark" aria-hidden="true">{{ $brandInitials }}</span>
-                    <span class="brand-text"><strong>{{ $brandTop }}</strong><small>{{ $brandBottom }}</small></span>
+                    <img src="{{ asset('brand/logo-light.svg') }}" alt="{{ \App\Support\Branding::platformName() }}" class="brand-logo" width="174" height="58">
                 </a>
                 <p>Hotels and lodges across Tanzania, in one place. Guests send booking requests straight to the hotel; hotels run their whole operation on {{ $platformName }}.</p>
             </div>

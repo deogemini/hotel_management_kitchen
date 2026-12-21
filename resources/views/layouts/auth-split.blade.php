@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="theme-color" content="#0f2747">
+        <meta name="theme-color" content="#171916">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -29,9 +29,7 @@
                     <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/30 to-transparent"></div>
                     <div class="absolute inset-x-0 bottom-0 p-12 text-white">
                         <div class="max-w-xl">
-<p class="inline-block bg-yellow-400 px-4 py-2 text-4xl font-black uppercase text-black">
-  {{ \App\Support\Branding::platformName() }}
-</p>
+                            <img src="{{ asset('brand/logo-light.svg') }}" alt="{{ \App\Support\Branding::platformName() }}" width="288" height="96" style="box-sizing:content-box;background:#171916;padding:20px 26px">
                             <h1 class="mt-4 text-5xl font-bold leading-tight">Hotel service, rooms, guests, and payments in one calm workspace.</h1>
                             <div class="mt-8 grid grid-cols-3 gap-3 text-sm">
                                 <div class="rounded-lg bg-white/15 p-4 backdrop-blur">

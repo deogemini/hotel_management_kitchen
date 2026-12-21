@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f2747"/>
-  <path d="M118 225 256 116l138 109" fill="none" stroke="#54d6d0" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"/>
-  <path d="M150 220v169h212V220" fill="#fff"/>
-  <path d="M223 389v-91a33 33 0 0 1 66 0v91" fill="#0f2747"/>
-  <g fill="#0f2747">
-    <rect x="177" y="250" width="29" height="29" rx="5"/>
-    <rect x="222" y="250" width="29" height="29" rx="5"/>
-    <rect x="261" y="250" width="29" height="29" rx="5"/>
-    <rect x="306" y="250" width="29" height="29" rx="5"/>
-    <rect x="177" y="309" width="29" height="29" rx="5"/>
-    <rect x="306" y="309" width="29" height="29" rx="5"/>
-  </g>
-  <path d="M112 397h288" stroke="#54d6d0" stroke-linecap="round" stroke-width="20"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HOTEL TANZANIA"><title>HOTEL TANZANIA</title><rect width="64" height="64" fill="#171916"/><g transform="translate(10.24 10.24) scale(.68)"><path fill="#e5c486" d="M8 7H17V38L23.2 31L26.4 33.4L29.4 30.2L32 34L34.6 30.2L37.6 33.4L40.8 31L47 38V7H56V57H47V54A15 15 0 0 0 17 54V57H8Z"/><path fill="#fbfaf7" d="M28.5 25H35.5L40.8 31L37.6 33.4L34.6 30.2L32 34L29.4 30.2L26.4 33.4L23.2 31Z"/><circle fill="#b99555" cx="39" cy="17" r="5"/></g></svg>

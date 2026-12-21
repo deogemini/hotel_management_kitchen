@@ -8,12 +8,7 @@
             <x-auth-session-status class="mb-4" :status="session('status')" />
 
             <div class="mb-6">
-                <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-600 text-white shadow-lg shadow-cyan-600/25">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" />
-                    </svg>
-                </div>
-                <p class="text-xs font-bold uppercase tracking-[0.22em] text-yellow-700">{{ \App\Support\Branding::platformName() }}</p>
+                <img src="{{ asset('brand/logo.svg') }}" alt="{{ \App\Support\Branding::platformName() }}" width="180" height="60" style="margin-bottom:24px">
                 <h1 class="mt-2 text-3xl font-bold text-slate-950">Welcome back</h1>
                 <p class="mt-2 text-sm text-slate-600">Sign in to manage guests, rooms, bookings, restaurant orders, and payments.</p>
             </div>

@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="theme-color" content="#0f2747">
+        <meta name="theme-color" content="#171916">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,12 +23,7 @@
 
             <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-8">
                 <a href="/" class="mb-6 text-center text-white">
-                    <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-600 shadow-lg shadow-cyan-600/25">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" />
-                        </svg>
-                    </div>
-                    <div class="text-lg font-bold">{{ config('app.name', 'HOTEL TANZANIA') }}</div>
+                    <img src="{{ asset('brand/logo-stacked-light.svg') }}" alt="{{ \App\Support\Branding::platformName() }}" width="150" height="128">
                 </a>
 
                 <div class="w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-white/20 sm:p-8">
