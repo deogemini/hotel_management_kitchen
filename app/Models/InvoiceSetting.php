@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\TracksPerformer;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class InvoiceSetting extends Model
 {
+    use BelongsToTenant;
     use TracksPerformer;
 
     protected $fillable = ['details'];
@@ -19,15 +22,21 @@ class InvoiceSetting extends Model
 
     public static function details(): array
     {
+        // Neutral defaults from the active organization. The original hotel's
+        // former hard-coded values were stored on its own row by the
+        // 2026_12_21_000100 tenancy migration.
+        $tenant = app(TenantContext::class)->tenant();
+
         return array_replace([
             'logo_path' => null,
-            'name' => 'HARD ROCK LODGE', 'tin' => '121-013-479',
-            'phone' => '', 'email' => '', 'address' => '', 'currency' => 'TZS',
-            'payment_name' => 'HARD ROCK LODGE', 'merchant_number' => '61253910',
-            'payment_provider' => 'SELCOME', 'bank_name' => '', 'account_name' => '',
+            'name' => $tenant?->name ?? '', 'tin' => '',
+            'phone' => $tenant?->phone ?? '', 'email' => $tenant?->email ?? '',
+            'address' => $tenant?->address ?? '', 'currency' => $tenant?->currency ?? 'TZS',
+            'payment_name' => $tenant?->name ?? '', 'merchant_number' => '',
+            'payment_provider' => '', 'bank_name' => '', 'account_name' => '',
             'account_number' => '', 'swift_code' => '',
             'terms' => 'Payment is due within 7 days of receiving this invoice. We sincerely appreciate your business.',
-        ], static::find(1)?->details ?? []);
+        ], static::query()->first()?->details ?? []);
     }
 
     public static function logoUrl(?string $path): ?string

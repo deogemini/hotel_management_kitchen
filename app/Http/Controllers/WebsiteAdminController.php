@@ -157,10 +157,10 @@ class WebsiteAdminController extends Controller
 
     private function settings(): WebsiteSetting
     {
-        return WebsiteSetting::firstOrCreate(['id' => 1], [
+        return WebsiteSetting::firstOrCreate([], [
             'contact_email' => config('website.email'),
             'currency_code' => config('website.currency'),
-            'hero_title' => config('website.name'),
+            'hero_title' => \App\Support\Branding::hotelName(),
         ]);
     }
 

@@ -1,0 +1,62 @@
+/* HOTEL TANZANIA platform admin */
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "DM Sans",system-ui,sans-serif;color:#1d211c;background:#f6f4ee}
+a{color:inherit}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0}
+h1{font-size:30px}h2{font-size:19px;margin-bottom:14px}
+.pa-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 28px;background:#171916;color:#f4efe3;flex-wrap:wrap}
+.pa-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.pa-brand span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #c9a45c;color:#e5c486;font-family:"Playfair Display",serif}
+.pa-brand strong{letter-spacing:.12em;font-size:13px}
+.pa-brand small{color:#c9a45c;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-left:6px}
+.pa-header nav{display:flex;align-items:center;gap:18px;font-size:14px}
+.pa-header nav a{text-decoration:none;opacity:.8}.pa-header nav a.active,.pa-header nav a:hover{opacity:1;color:#e5c486}
+.pa-user{opacity:.6}
+.pa-header form{margin:0}.pa-header button{background:none;border:1px solid rgba(255,255,255,.25);color:inherit;padding:6px 12px;cursor:pointer;font:inherit}
+.pa-main{max-width:1240px;margin:0 auto;padding:28px}
+.pa-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.pa-head p{margin:6px 0 0;color:#5d625a}
+.pa-search{display:flex;gap:8px}
+.pa-search input,.pa-form input,.pa-form select,.pa-form textarea,.pa-form-inline input{border:1px solid #d6d1c4;background:#fff;padding:9px 11px;font:inherit;width:100%}
+.pa-search input{width:260px}
+.pa-search button{border:0;background:#171916;color:#fff;padding:0 16px;font:inherit;cursor:pointer}
+.pa-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #ddd7c8;margin-bottom:18px}
+.pa-tabs a{padding:9px 14px;text-decoration:none;color:#5d625a;border-bottom:2px solid transparent;margin-bottom:-1px}
+.pa-tabs a.active{color:#171916;border-color:#b8913f;font-weight:600}
+.pa-tabs span{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;background:#ebe6da;border-radius:10px;font-size:12px;text-align:center}
+.pa-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3ddcf}
+.pa-table{width:100%;border-collapse:collapse;font-size:14px}
+.pa-table th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7a7d74;padding:12px 14px;border-bottom:1px solid #e3ddcf;white-space:nowrap}
+.pa-table td{padding:12px 14px;border-bottom:1px solid #f0ece2;vertical-align:top}
+.pa-table td small{display:block;color:#7a7d74;font-size:12px}
+.pa-strong{font-weight:600;text-decoration:none}.pa-strong:hover{text-decoration:underline}
+.pa-actions{display:flex;gap:6px;flex-wrap:wrap}.pa-actions form{margin:0}
+.pa-btn{display:inline-block;border:1px solid #cfc8b7;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pa-btn-primary{background:#2f4a36;border-color:#2f4a36;color:#fff}
+.pa-btn-danger{color:#9b2c22;border-color:#e2b5ae}
+.pa-status{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;background:#ebe6da}
+.pa-status-pending{background:#fbeccb;color:#7a5410}
+.pa-status-trial{background:#e1ecf7;color:#1f4f7a}
+.pa-status-active{background:#dcefdf;color:#24602f}
+.pa-status-past_due{background:#fde2cf;color:#8a4410}
+.pa-status-suspended,.pa-status-cancelled{background:#f6dcd8;color:#8e2a20}
+.pa-tag{display:inline-block;font:600 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#171916;color:#e5c486;padding:4px 6px;vertical-align:middle}
+.pa-empty{background:#fff;border:1px dashed #d6d1c4;padding:40px;text-align:center;color:#5d625a}
+.pa-flash{background:#dcefdf;border:1px solid #b5d8bb;padding:11px 14px;margin-bottom:18px}
+.pa-flash-error{background:#f6dcd8;border-color:#e2b5ae}
+.pa-back{display:inline-block;margin-bottom:10px;text-decoration:none;color:#5d625a;font-size:14px}
+.pa-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.pa-side{display:grid;gap:20px}
+.pa-card{background:#fff;border:1px solid #e3ddcf;padding:22px}
+.pa-card p{margin:0 0 12px;color:#4b5048}
+.pa-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pa-form label{display:grid;gap:5px;font-size:13px;font-weight:600;color:#3f443c}
+.pa-wide{grid-column:1/-1}
+.pa-form-inline{display:flex;gap:8px;margin:0 0 10px}
+.pa-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pa-list li{display:grid}.pa-list span{color:#6b7067;font-size:13px}
+.pa-muted{color:#7a7d74!important;font-size:13px;margin-top:12px!important}
+.pagination{display:flex;gap:4px;list-style:none;padding:0;margin:16px 0}
+.pagination li>*{display:block;padding:6px 11px;border:1px solid #ddd7c8;background:#fff;text-decoration:none}
+.pagination .active>*{background:#171916;color:#fff}
+@media(max-width:860px){.pa-grid,.pa-form{grid-template-columns:1fr}.pa-main{padding:18px}}

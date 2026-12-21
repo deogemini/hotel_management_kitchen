@@ -10,7 +10,7 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="apple-touch-icon" href="{{ asset('icons/hotel-180.png') }}">
-        <title>{{ config('app.name', 'Hotel Management System') }}</title>
+        <title>{{ config('app.name', 'HOTEL TANZANIA') }}</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
@@ -28,7 +28,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" />
                         </svg>
                     </div>
-                    <div class="text-lg font-bold">{{ config('app.name', 'Hotel Management System') }}</div>
+                    <div class="text-lg font-bold">{{ config('app.name', 'HOTEL TANZANIA') }}</div>
                 </a>
 
                 <div class="w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-white/20 sm:p-8">

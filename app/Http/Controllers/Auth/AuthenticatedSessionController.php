@@ -30,6 +30,10 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
         AuditService::log('auth.login', auth()->user(), ['login' => $request->input('login')]);
 
+        if ($request->user()->isPlatformStaff()) {
+            return redirect()->intended(route('platform.admin.index', absolute: false));
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

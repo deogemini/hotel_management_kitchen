@@ -57,7 +57,7 @@
 </button>
 <section id="pwaInstallHelp" hidden aria-live="polite" aria-atomic="true">
     <button id="pwaInstallHelpClose" type="button" aria-label="Close install help">&times;</button>
-    <h2 id="pwaInstallHelpTitle">Install Hotel Management</h2>
+    <h2 id="pwaInstallHelpTitle">Install HOTEL TANZANIA</h2>
     <p id="pwaInstallHelpMessage"></p>
 </section>
 
@@ -77,7 +77,7 @@
         const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches
             || window.navigator.standalone === true;
 
-        const showHelp = (message, title = 'Install Hotel Management') => {
+        const showHelp = (message, title = 'Install HOTEL TANZANIA') => {
             helpTitle.textContent = title;
             helpMessage.textContent = message;
             helpPanel.hidden = false;
@@ -118,7 +118,7 @@
                 return 'In Chrome, open the menu, choose "Cast, save, and share", then "Install page as app". You can also use the install icon at the right side of the address bar.';
             }
 
-            return 'Open the browser menu and choose "Install app" or "Install Hotel Management". In Chrome or Edge, look for the install icon at the right side of the address bar.';
+            return 'Open the browser menu and choose "Install app" or "Install HOTEL TANZANIA". In Chrome or Edge, look for the install icon at the right side of the address bar.';
         };
 
         const waitForActiveServiceWorker = async () => {

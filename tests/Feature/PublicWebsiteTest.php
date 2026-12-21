@@ -12,6 +12,7 @@ use App\Models\WebsiteEntry;
 use App\Models\WebsiteSetting;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -19,14 +20,27 @@ class PublicWebsiteTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // These tests use the original hotel's pages: /hotels/{default slug}/...
+        URL::defaults(['hotel' => config('saas.default_tenant.slug')]);
+    }
+
     public function test_public_pages_render_and_staff_can_manage_website_content(): void
     {
-        $this->get('/')->assertOk()->assertSee('Hard Rock Executive Lodge');
+        $this->createPublicProperty();
+
+        $this->get(route('public.home'))->assertOk()
+            ->assertSee($this->testTenant->name)
+            ->assertSee('HOTEL TANZANIA')
+            ->assertDontSee('Hard Rock');
         $this->get(route('public.rooms'))->assertOk();
         $this->get(route('public.facilities'))->assertOk();
         $this->get(route('public.gallery'))->assertOk();
         $this->get(route('public.about'))->assertOk();
-        $this->get(route('public.contact'))->assertOk()->assertSee('info@hardrockexecutivelodge.co.tz');
+        $this->get(route('public.contact'))->assertOk()->assertSee('stay@kilimanjaro-view.example');
         $this->get(route('public.policy', 'booking'))->assertOk()->assertSee('Draft policy');
         $this->get(route('public.sitemap'))->assertOk()->assertSee('<urlset', false);
 
@@ -148,12 +162,12 @@ class PublicWebsiteTest extends TestCase
 
     private function createPublicProperty(): Lodge
     {
-        $lodge = Lodge::create(['name' => 'Hard Rock Executive Lodge']);
+        $lodge = Lodge::create(['name' => 'Kilimanjaro View Lodge']);
         WebsiteSetting::create([
             'lodge_id' => $lodge->id,
-            'contact_email' => 'info@hardrockexecutivelodge.co.tz',
+            'contact_email' => 'stay@kilimanjaro-view.example',
             'currency_code' => 'TZS',
-            'hero_title' => 'Hard Rock Executive Lodge',
+            'hero_title' => 'Kilimanjaro View Lodge',
         ]);
 
         return $lodge;

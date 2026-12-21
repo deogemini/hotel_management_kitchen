@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "website-preview-sqlite",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\432432928978\\scratchpad\\preview_serve.bat"],
+      "port": 8765
+    }
+  ]
+}

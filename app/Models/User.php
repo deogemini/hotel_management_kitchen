@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\TracksPerformer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,10 +12,11 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use TracksPerformer;
-
+    use BelongsToTenant;
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+
+    use TracksPerformer;
 
     /**
      * The attributes that are mass assignable.
@@ -58,6 +60,28 @@ class User extends Authenticatable
             'last_failed_login_at' => 'datetime',
             'account_locked_until' => 'datetime',
         ];
+    }
+
+    /**
+     * Users must be loadable before a tenant is known (session restore, login,
+     * password reset). Once a tenant context exists, queries are scoped to it.
+     */
+    public static function tenantScopeFailsClosed(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Platform staff (super admins, support officers) belong to no tenant.
+     */
+    public function tenantIsRequired(): bool
+    {
+        return false;
+    }
+
+    public function isPlatformStaff(): bool
+    {
+        return $this->tenant_id === null && $this->platform_role !== null;
     }
 
     public function roleRecord(): BelongsTo

@@ -13,7 +13,7 @@
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/hotel-180.png') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
-    <title>{{ config('app.name', 'Hotel Management System') }}</title>
+    <title>{{ config('app.name', 'HOTEL TANZANIA') }}</title>
     <link href="{{ asset('adminkit/css/app.css') }}" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     @stack('styles')
@@ -28,7 +28,7 @@
         <nav id="sidebar" class="sidebar js-sidebar">
             <div class="sidebar-content js-simplebar">
                 <a class="sidebar-brand" href="{{ $can('dashboard.view') ? route('dashboard') : route('profile.edit') }}">
-                    <span class="align-middle">{{ config('app.name', 'Hotel Management System') }}</span>
+                    <span class="align-middle">{{ config('app.name', 'HOTEL TANZANIA') }}</span>
                 </a>
 
                 <ul class="sidebar-nav">
@@ -257,7 +257,7 @@
                 <div class="container-fluid">
                     <div class="row text-muted">
                         <div class="col-12 text-start">
-                            <p class="mb-0">Hotel Management System &copy; {{ date('Y') }} &nbsp; designed by <strong>EPORT SOLUTIONS LIMITED</strong></p>
+                            <p class="mb-0">{{ config('app.name', 'HOTEL TANZANIA') }} &copy; {{ date('Y') }} &nbsp; designed by <strong>EPORT SOLUTIONS LIMITED</strong></p>
                         </div>
                     </div>
                 </div>

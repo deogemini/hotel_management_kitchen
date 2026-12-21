@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InvoiceItem extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['invoice_id', 'item_type', 'description', 'quantity', 'unit_price', 'total_price'];
 
     protected function casts(): array

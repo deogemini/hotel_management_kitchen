@@ -13,7 +13,7 @@
                     <a href="mailto:eportsolution@gmail.com" class="btn btn-outline-secondary">Tutumie Barua Pepe: eportsolution@gmail.com</a>
                 </div>
                 <div class="text-muted">
-                    HOTEL MANAGEMENT SYSTEM
+                    {{ config('app.name', 'HOTEL TANZANIA') }}
                 </div>
             </div>
         </div>

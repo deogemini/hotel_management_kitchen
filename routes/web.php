@@ -5,14 +5,17 @@ use App\Http\Controllers\CheckInOutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GuestController;
+use App\Http\Controllers\HotelRegistrationController;
 use App\Http\Controllers\HotelReportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KitchenOrderController;
 use App\Http\Controllers\LodgeController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PublicWebsiteController;
+use App\Http\Controllers\PlatformAdminController;
+use App\Http\Controllers\PlatformWebsiteController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicWebsiteController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RestaurantOrderController;
 use App\Http\Controllers\RoleController;
@@ -25,23 +28,66 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebsiteAdminController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PublicWebsiteController::class, 'home'])->name('public.home');
-Route::get('/sitemap.xml', [PublicWebsiteController::class, 'sitemap'])->name('public.sitemap');
-Route::get('/rooms-and-rates', [PublicWebsiteController::class, 'rooms'])->name('public.rooms');
-Route::get('/rooms-and-rates/{roomType}', [PublicWebsiteController::class, 'room'])->name('public.room');
-Route::get('/facilities', [PublicWebsiteController::class, 'facilities'])->name('public.facilities');
-Route::get('/gallery', [PublicWebsiteController::class, 'gallery'])->name('public.gallery');
-Route::get('/about', [PublicWebsiteController::class, 'about'])->name('public.about');
-Route::get('/contact', [PublicWebsiteController::class, 'contact'])->name('public.contact');
-Route::post('/contact', [PublicWebsiteController::class, 'submitEnquiry'])->middleware('throttle:5,1')->name('public.contact.submit');
-Route::get('/policies/{policy}', [PublicWebsiteController::class, 'policies'])->name('public.policy');
-Route::get('/book', [PublicWebsiteController::class, 'booking'])->name('public.booking');
-Route::post('/booking-request', [PublicWebsiteController::class, 'storeBooking'])->middleware('throttle:5,1')->name('public.booking.submit');
-Route::get('/reservation/{bookingNumber}/{token}', [PublicWebsiteController::class, 'confirmation'])->name('public.confirmation');
+// HOTEL TANZANIA platform website: home, hotel directory, page for owners.
+Route::get('/', [PlatformWebsiteController::class, 'home'])->name('platform.home');
+Route::get('/hotels', [PlatformWebsiteController::class, 'hotels'])->name('platform.hotels');
+Route::get('/for-hotels', [PlatformWebsiteController::class, 'forHotels'])->name('platform.for-hotels');
+Route::get('/sitemap.xml', [PlatformWebsiteController::class, 'sitemap'])->name('platform.sitemap');
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+// Hotel self-registration: creates a pending organization for a super admin to review.
+Route::middleware('guest')->group(function () {
+    Route::get('/for-hotels/register', [HotelRegistrationController::class, 'create'])->name('platform.register');
+    Route::post('/for-hotels/register', [HotelRegistrationController::class, 'store'])->middleware('throttle:5,60')->name('platform.register.store');
+});
+Route::get('/for-hotels/register/thanks', [HotelRegistrationController::class, 'thanks'])->name('platform.register.thanks');
 
-Route::middleware('auth')->group(function () {
+// Platform super-admin area (users with no tenant and platform_role super_admin).
+Route::middleware(['auth', 'platform.admin'])->prefix('platform-admin')->name('platform.admin.')->group(function () {
+    Route::get('/', [PlatformAdminController::class, 'index'])->name('index');
+    Route::get('/hotels/{tenant}', [PlatformAdminController::class, 'edit'])->name('hotels.edit');
+    Route::put('/hotels/{tenant}', [PlatformAdminController::class, 'update'])->name('hotels.update');
+    Route::post('/hotels/{tenant}/approve', [PlatformAdminController::class, 'approve'])->name('hotels.approve');
+    Route::post('/hotels/{tenant}/reject', [PlatformAdminController::class, 'reject'])->name('hotels.reject');
+    Route::post('/hotels/{tenant}/suspend', [PlatformAdminController::class, 'suspend'])->name('hotels.suspend');
+    Route::post('/hotels/{tenant}/reactivate', [PlatformAdminController::class, 'reactivate'])->name('hotels.reactivate');
+});
+
+// Each hotel's public pages, for the organization whose slug is {hotel}.
+Route::prefix('hotels/{hotel}')->middleware('tenant.public')->group(function () {
+    Route::get('/', [PublicWebsiteController::class, 'home'])->name('public.home');
+    Route::get('/sitemap.xml', [PublicWebsiteController::class, 'sitemap'])->name('public.sitemap');
+    Route::get('/rooms-and-rates', [PublicWebsiteController::class, 'rooms'])->name('public.rooms');
+    Route::get('/rooms-and-rates/{roomType}', [PublicWebsiteController::class, 'room'])->name('public.room');
+    Route::get('/facilities', [PublicWebsiteController::class, 'facilities'])->name('public.facilities');
+    Route::get('/gallery', [PublicWebsiteController::class, 'gallery'])->name('public.gallery');
+    Route::get('/about', [PublicWebsiteController::class, 'about'])->name('public.about');
+    Route::get('/contact', [PublicWebsiteController::class, 'contact'])->name('public.contact');
+    Route::post('/contact', [PublicWebsiteController::class, 'submitEnquiry'])->middleware('throttle:5,1')->name('public.contact.submit');
+    Route::get('/policies/{policy}', [PublicWebsiteController::class, 'policies'])->name('public.policy');
+    Route::get('/book', [PublicWebsiteController::class, 'booking'])->name('public.booking');
+    Route::post('/booking-request', [PublicWebsiteController::class, 'storeBooking'])->middleware('throttle:5,1')->name('public.booking.submit');
+    Route::get('/reservation/{bookingNumber}/{token}', [PublicWebsiteController::class, 'confirmation'])->name('public.confirmation');
+});
+
+// Old single-hotel URLs: 301 to the same page under /hotels/{slug}.
+foreach ([
+    '/rooms-and-rates' => 'public.rooms',
+    '/rooms-and-rates/{roomType}' => 'public.room',
+    '/facilities' => 'public.facilities',
+    '/gallery' => 'public.gallery',
+    '/about' => 'public.about',
+    '/contact' => 'public.contact',
+    '/policies/{policy}' => 'public.policy',
+    '/book' => 'public.booking',
+    '/reservation/{bookingNumber}/{token}' => 'public.confirmation',
+] as $legacyPath => $target) {
+    Route::get($legacyPath, [PlatformWebsiteController::class, 'legacyRedirect'])->defaults('target', $target);
+}
+
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'tenant'])->name('dashboard');
+
+// Hotel application: authenticated members of the active tenant only.
+Route::middleware(['auth', 'tenant'])->group(function () {
     Route::middleware('permission:website.manage')->prefix('admin/website')->name('website.admin.')->group(function () {
         Route::get('/', [WebsiteAdminController::class, 'index'])->name('index');
         Route::get('/settings', [WebsiteAdminController::class, 'editSettings'])->name('settings');

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\TracksPerformer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lodge extends Model
 {
+    use BelongsToTenant;
     use TracksPerformer;
 
     protected $fillable = ['name', 'location', 'phone_number', 'description'];

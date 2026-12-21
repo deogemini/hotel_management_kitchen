@@ -11,7 +11,7 @@ class InvoiceSettingController extends Controller
     {
         return view('settings.invoice', [
             'details' => InvoiceSetting::details(),
-            'setting' => InvoiceSetting::find(1),
+            'setting' => InvoiceSetting::query()->first(),
         ]);
     }
 
@@ -42,7 +42,8 @@ class InvoiceSettingController extends Controller
             $details['logo_path'] = $path;
         }
         // Retain previous files because issued invoices reference their original logo.
-        InvoiceSetting::updateOrCreate(['id' => 1], ['details' => $details]);
+        // One settings row per tenant (the model is tenant-scoped).
+        InvoiceSetting::updateOrCreate([], ['details' => $details]);
 
         return back()->with('success', 'Invoice settings saved. New invoices will use these details.');
     }

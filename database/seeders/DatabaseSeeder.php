@@ -2,21 +2,30 @@
 
 namespace Database\Seeders;
 
-use App\Models\Permission;
 use App\Models\Lodge;
+use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Tenant;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    // Model events stay enabled: BelongsToTenant assigns tenant_id on create.
 
     /**
      * Seed the application's database.
      */
     public function run(): void
+    {
+        // Seed the existing hotel organization created by the tenancy migrations.
+        $tenant = Tenant::where('slug', config('saas.default_tenant.slug'))->firstOrFail();
+
+        app(TenantContext::class)->runAs($tenant, fn () => $this->seedTenant());
+    }
+
+    private function seedTenant(): void
     {
         $this->seedRolesAndPermissions();
         $defaultLodge = Lodge::firstOrCreate(
@@ -24,7 +33,7 @@ class DatabaseSeeder extends Seeder
             ['location' => 'Main lodge', 'description' => 'Default lodge for existing rooms and records.']
         );
 
-        if (!User::where('email', 'manager@hotel.test')->exists()) {
+        if (! User::where('email', 'manager@hotel.test')->exists()) {
             $role = Role::where('name', 'hotel_manager')->first();
             User::create([
                 'name' => 'Hotel Manager',
@@ -37,7 +46,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        if (!User::where('email', 'test@example.com')->exists()) {
+        if (! User::where('email', 'test@example.com')->exists()) {
             $role = Role::where('name', 'cashier')->first();
             User::factory()->create([
                 'name' => 'Cashier User',

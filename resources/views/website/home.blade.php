@@ -1,12 +1,12 @@
 @extends('website.layout')
 
 @section('title', 'Welcome')
-@section('description', 'Welcome to Hard Rock Executive Lodge. Explore room categories, view current rates, and send a booking request.')
+@section('description', 'Welcome to '.$site['name'].'. Explore room categories, view current rates, and send a booking request.')
 
 @section('content')
     <section class="hero">
         @if($site['settings']->hero_image_path)
-            <img class="hero-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($site['settings']->hero_image_path) }}" alt="Hard Rock Executive Lodge" fetchpriority="high">
+            <img class="hero-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($site['settings']->hero_image_path) }}" alt="{{ $site['name'] }}" fetchpriority="high">
         @elseif(app()->isLocal())
             <img class="hero-image" src="{{ asset('img/rooms.jpg') }}" alt="Sample room photo for layout preview" fetchpriority="high">
             <span class="photo-note">Sample photo — replace in Website management</span>
@@ -14,13 +14,13 @@
         <div class="hero-shade"></div>
         <div class="hero-content wrap">
             <p class="eyebrow eyebrow-light"><span></span> WELCOME TO</p>
-            <h1>{{ $site['settings']->hero_title ?: config('website.name') }}</h1>
+            <h1>{{ $site['settings']->hero_title ?: $site['name'] }}</h1>
             <p class="hero-copy">{{ $site['settings']->hero_subtitle ?: 'A stay shaped around the details that matter to you.' }}</p>
             <div class="hero-actions">
                 <a class="button button-gold" href="{{ route('public.booking') }}">Book your stay <span aria-hidden="true">↗</span></a>
                 <a class="text-link text-link-light" href="{{ route('public.rooms') }}">Explore rooms <span aria-hidden="true">→</span></a>
             </div>
-            <div class="hero-caption">Hard Rock Executive Lodge</div>
+            <div class="hero-caption">{{ $site['name'] }}</div>
         </div>
     </section>
 
@@ -41,9 +41,9 @@
             <h2>{{ $site['settings']->introduction_title ?: 'Make room for a good stay.' }}</h2>
         </div>
         <div class="intro-copy">
-            <p>{{ $site['settings']->introduction ?: 'We’re glad you’re considering a stay with us. Explore the room categories and published rates, then contact the lodge for details tailored to your visit.' }}</p>
+            <p>{{ $site['settings']->introduction ?: 'We’re glad you’re considering a stay with us. Explore the room categories and published rates, then contact the hotel for details tailored to your visit.' }}</p>
             @if($site['location'])<p class="location-note">{{ $site['location'] }}</p>@endif
-            <a class="text-link" href="{{ route('public.about') }}">More about the lodge <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="{{ route('public.about') }}">More about the hotel <span aria-hidden="true">→</span></a>
         </div>
     </section>
 
@@ -57,7 +57,7 @@
                     @endforeach
                 </div>
             @else
-                <div class="empty-panel"><span class="empty-icon">⌂</span><h3>Room details are being prepared</h3><p>Contact the lodge for current room information and rates.</p><a class="button button-outline" href="{{ route('public.contact') }}">Contact the lodge</a></div>
+                <div class="empty-panel"><span class="empty-icon">⌂</span><h3>Room details are being prepared</h3><p>Contact the hotel for current room information and rates.</p><a class="button button-outline" href="{{ route('public.contact') }}">Contact the hotel</a></div>
             @endif
         </div>
     </section>
@@ -85,14 +85,14 @@
     @endif
 
     <section class="section wrap gallery-preview">
-        <div class="section-topline"><div><p class="eyebrow">A LOOK AROUND</p><h2>From the lodge</h2></div><a class="text-link" href="{{ route('public.gallery') }}">Visit gallery <span aria-hidden="true">→</span></a></div>
+        <div class="section-topline"><div><p class="eyebrow">A LOOK AROUND</p><h2>From the hotel</h2></div><a class="text-link" href="{{ route('public.gallery') }}">Visit gallery <span aria-hidden="true">→</span></a></div>
         @php($preview = $gallery->filter(fn($entry) => $entry->image_path)->take(3))
         @if($preview->isNotEmpty())
             <div class="gallery-strip">@foreach($preview as $photo)<a href="{{ route('public.gallery') }}"><img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo->image_path) }}" alt="{{ $photo->title }}" loading="lazy"></a>@endforeach</div>
         @elseif($roomTypes->contains(fn($room) => ! $room->image_is_placeholder))
             <div class="gallery-strip">@foreach($roomTypes->filter(fn($room) => ! $room->image_is_placeholder)->take(3) as $room)<a href="{{ route('public.room', $room->slug) }}"><img src="{{ $room->image_url }}" alt="{{ $room->type }} room" loading="lazy"></a>@endforeach</div>
         @else
-            <div class="gallery-empty"><span aria-hidden="true">▧</span><p>Approved lodge photographs will appear here.</p></div>
+            <div class="gallery-empty"><span aria-hidden="true">▧</span><p>Approved hotel photographs will appear here.</p></div>
         @endif
     </section>
 

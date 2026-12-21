@@ -7,6 +7,7 @@ use App\Models\Room;
 use App\Models\RoomImage;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RoomController extends Controller
 {
@@ -83,7 +84,11 @@ class RoomController extends Controller
     private function validated(Request $request, ?Room $room = null): array
     {
         return $request->validate([
-            'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number,'.($room?->id ?? 'NULL')],
+            // Room numbers are unique per hotel (lodge); the presence verifier
+            // also restricts the check to the active tenant.
+            'room_number' => ['required', 'string', 'max:50', Rule::unique('rooms', 'room_number')
+                ->where('lodge_id', $this->selectedLodgeId($request, $room))
+                ->ignore($room?->id)],
             'lodge_id' => [$this->canSeeAllLodges() ? 'required' : 'nullable', 'exists:lodges,id'],
             'room_type' => ['required', 'in:'.implode(',', Room::TYPES)],
             'price_per_night' => ['required', 'numeric', 'min:0'],

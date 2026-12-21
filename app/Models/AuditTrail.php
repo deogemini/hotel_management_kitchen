@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditTrail extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'user_id',
         'action',
@@ -21,6 +24,15 @@ class AuditTrail extends Model
     protected $casts = [
         'changes' => 'array',
     ];
+
+    /**
+     * Platform-level events (e.g. a failed login for an unknown email) are
+     * recorded without a tenant.
+     */
+    public function tenantIsRequired(): bool
+    {
+        return false;
+    }
 
     public function user()
     {

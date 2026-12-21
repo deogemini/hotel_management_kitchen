@@ -10,7 +10,7 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="apple-touch-icon" href="{{ asset('icons/hotel-180.png') }}">
-        <title>{{ config('app.name', 'Hotel Management System') }}</title>
+        <title>{{ config('app.name', 'HOTEL TANZANIA') }}</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
@@ -30,7 +30,7 @@
                     <div class="absolute inset-x-0 bottom-0 p-12 text-white">
                         <div class="max-w-xl">
 <p class="inline-block bg-yellow-400 px-4 py-2 text-4xl font-black uppercase text-black">
-  Hard Rock Executive Lodge
+  {{ \App\Support\Branding::platformName() }}
 </p>
                             <h1 class="mt-4 text-5xl font-bold leading-tight">Hotel service, rooms, guests, and payments in one calm workspace.</h1>
                             <div class="mt-8 grid grid-cols-3 gap-3 text-sm">

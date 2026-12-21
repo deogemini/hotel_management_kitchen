@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RestaurantOrderItem extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['restaurant_order_id', 'menu_item_id', 'quantity', 'unit_price', 'total_price'];
 
     protected function casts(): array

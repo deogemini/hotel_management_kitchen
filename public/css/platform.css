@@ -1,0 +1,124 @@
+/* HOTEL TANZANIA platform pages and the hotel strip on hotel pages.
+   Builds on lodge.css (variables, typography, buttons, sections). */
+
+/* Hotel strip: which hotel these pages belong to */
+.hotel-strip{background:#fff;border-bottom:1px solid var(--line)}
+.hotel-strip-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:58px;padding:8px 0}
+.hotel-strip-back{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--ink-soft);white-space:nowrap}
+.hotel-strip-back:hover{color:var(--gold-dark)}
+.hotel-strip-name{display:flex;align-items:center;gap:12px;min-width:0;text-align:right}
+.hotel-strip-name div{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.hotel-strip-name strong{font:600 15px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hotel-strip-name small{font-size:11px;color:var(--ink-soft)}
+.hotel-badge{order:2;flex-shrink:0;width:34px;height:34px;display:grid;place-items:center;background:var(--cream);border:1px solid var(--gold);color:var(--gold-dark);font:600 13px var(--serif)}
+
+/* Search */
+.search-band{position:relative;z-index:3;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 14px 30px rgba(28,31,26,.06)}
+.platform-search{display:grid;grid-template-columns:1.1fr 1.6fr 1fr 1fr auto;align-items:center;min-height:106px}
+.platform-search .field{padding:0 17px}
+.platform-search .field input{font-size:13px}
+.platform-search .field input::placeholder{color:#a3a69e}
+.platform-search-intro{display:flex;flex-direction:column;padding-right:17px}
+.platform-search-intro strong{font:500 21px var(--serif)}
+.platform-search-intro .eyebrow{margin:0 0 4px;font-size:9px}
+.platform-search-page{background:#fff;border:1px solid var(--line);padding:0 0 0 22px;margin-bottom:26px}
+.results-count{font-size:13px;color:var(--ink-soft);margin:0 0 22px}
+.results-count a{color:var(--gold-dark)}
+
+/* Hotel cards */
+.hotel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.hotel-card{background:#fff;display:flex;flex-direction:column;min-width:0;box-shadow:0 9px 25px rgba(34,37,31,.045);transition:transform .25s,box-shadow .25s}
+.hotel-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.hotel-card-photo{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--cream)}
+.hotel-card-photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.hotel-card:hover .hotel-card-photo img{transform:scale(1.04)}
+.hotel-card-placeholder{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#2b3029,#4b5447)}
+.hotel-card-placeholder span{width:74px;height:74px;display:grid;place-items:center;border:1px solid var(--gold);color:#e5c486;font:500 28px var(--serif)}
+.hotel-card-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.hotel-card-body .eyebrow{margin:0}
+.hotel-card-body h3{font:500 24px/1.2 var(--serif);margin:0}
+.hotel-card-body h3 a{text-decoration:none}
+.hotel-card-body h3 a:hover{color:var(--gold-dark)}
+.hotel-card-tagline{margin:0;font-size:14px;color:var(--ink-soft)}
+.hotel-card-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-soft);margin-top:auto;padding-top:6px}
+.hotel-card-rate strong{color:var(--ink);font-size:15px}
+.hotel-card-actions{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
+
+/* How it works */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.steps li{background:#fff;padding:28px;border:1px solid var(--line)}
+.steps .step-number{margin-bottom:18px}
+.steps h3{font:500 22px var(--serif);margin:0 0 8px}
+.steps p{margin:0;color:var(--ink-soft);font-size:15px}
+
+/* Owners band */
+.owners-band{background:var(--green);color:#fff;padding:84px 0}
+.owners-band-inner{display:grid;grid-template-columns:1.3fr 1fr;gap:56px;align-items:center}
+.owners-band h2{color:#fff;margin:0 0 16px}
+.owners-band p{color:rgba(255,255,255,.82);margin:0 0 28px;max-width:560px}
+.plan-teaser{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.plan-teaser li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;padding:18px 22px;border:1px solid rgba(229,196,134,.45)}
+.plan-teaser span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#e5c486}
+.plan-teaser strong{font:500 24px var(--serif)}
+.plan-teaser small{grid-column:2;text-align:right;font-size:11px;color:rgba(255,255,255,.65)}
+
+/* Features */
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.module-grid article{background:#fff;border:1px solid var(--line);padding:26px}
+.module-grid h3{font:500 21px var(--serif);margin:0 0 8px}
+.module-grid p{margin:0;font-size:15px;color:var(--ink-soft)}
+
+/* Plans */
+.section-heading>p:not(.eyebrow){color:var(--ink-soft);margin:12px 0 0}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;align-items:stretch}
+.plan-card{position:relative;background:#fff;border:1px solid var(--line);padding:32px 28px;display:flex;flex-direction:column;gap:18px}
+.plan-card-highlight{border-color:var(--gold);box-shadow:var(--shadow)}
+.plan-flag{position:absolute;top:-12px;left:28px;background:var(--gold);color:#191a17;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px}
+.plan-card h3{font:500 26px var(--serif);margin:0}
+.plan-price{margin:0;font:500 38px/1 var(--serif)}
+.plan-price small{font:700 12px var(--sans);letter-spacing:.1em;vertical-align:top;color:var(--ink-soft)}
+.plan-price span{font:500 13px var(--sans);color:var(--ink-soft);margin-left:4px}
+.plan-limits{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.plan-limits dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#777b73;font-weight:700}
+.plan-limits dd{margin:2px 0 0;font:500 18px var(--serif)}
+.plan-features{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;flex:1}
+.plan-features li{padding-left:22px;position:relative}
+.plan-features li:before{content:'✓';position:absolute;left:0;color:var(--gold-dark);font-weight:700}
+
+@media(max-width:1100px){
+  .platform-search{grid-template-columns:1.5fr 1fr 1fr auto}
+  .platform-search-intro{display:none}
+  .platform-search .field:first-of-type{border-left:0}
+}
+@media(max-width:900px){
+  .hotel-grid,.module-grid,.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr}
+  .owners-band-inner{grid-template-columns:1fr;gap:36px}
+  .platform-search{grid-template-columns:1fr 1fr;row-gap:16px;padding:18px 0}
+  .platform-search .field-grow{grid-column:1/-1;border-left:0}
+  .platform-search .button{grid-column:1/-1}
+  .platform-search-page{padding:18px}
+}
+@media(max-width:650px){
+  .hotel-grid,.module-grid,.plan-grid{grid-template-columns:1fr}
+  .platform-search{width:calc(100% - 36px)}
+  .platform-search .field{padding:0 10px}
+  .platform-search .field:nth-of-type(2){border-left:0}
+  .hotel-strip-inner{flex-direction:column-reverse;align-items:flex-start;gap:6px}
+  .hotel-strip-name{text-align:left}
+  .hotel-badge{order:0}
+  .owners-band{padding:60px 0}
+}
+
+/* Demo listings (DemoHotelsSeeder) */
+.hotel-card-photo{position:relative}
+.demo-badge{position:absolute;top:12px;left:12px;z-index:1;background:rgba(23,26,23,.85);color:#e5c486;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px}
+.demo-notice{background:#fbf3df;border-bottom:1px solid #ead7a8;color:#5c4a22;font-size:13px;padding:10px 0}
+
+/* Hotel registration */
+.form-check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 18px;font-size:14px;line-height:1.5}
+.form-check input{margin-top:4px;width:16px;height:16px;flex:none}
+.register-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px;counter-reset:step}
+.register-steps li{display:grid;gap:3px;padding-left:34px;position:relative;counter-increment:step}
+.register-steps li:before{content:counter(step);position:absolute;left:0;top:0;width:22px;height:22px;border:1px solid rgba(229,196,134,.6);color:#e5c486;font-size:12px;display:grid;place-items:center}
+.register-steps span{opacity:.75;font-size:13px}

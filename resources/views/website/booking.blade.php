@@ -1,9 +1,9 @@
 @extends('website.layout')
 @section('title', 'Book your stay')
-@section('description', 'Send a room booking request to Hard Rock Executive Lodge. Requests remain pending until the lodge confirms availability.')
+@section('description', 'Send a room booking request to '.$site['name'].'. Requests remain pending until the hotel confirms availability.')
 
 @section('content')
-    <section class="page-hero page-hero-compact"><div class="wrap"><p class="eyebrow eyebrow-light">YOUR STAY STARTS HERE</p><h1>Make a booking request</h1><p>Your request will remain pending until the lodge confirms availability and final terms.</p></div></section>
+    <section class="page-hero page-hero-compact"><div class="wrap"><p class="eyebrow eyebrow-light">YOUR STAY STARTS HERE</p><h1>Make a booking request</h1><p>Your request will remain pending until the hotel confirms availability and final terms.</p></div></section>
     <section class="section wrap booking-layout">
         <form class="booking-form" method="POST" action="{{ route('public.booking.submit') }}" data-booking-form data-currency="{{ $site['settings']->currency_code ?: config('website.currency') }}" data-nights="{{ $dates ? \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_in_date'])->diffInDays(\Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_out_date'])) : 0 }}">
             @csrf
@@ -23,19 +23,20 @@
                     <label class="form-field form-field-wide"><span>Full name <b>*</b></span><input type="text" name="name" autocomplete="name" maxlength="160" required value="{{ old('name') }}">@error('name')<small class="field-error">{{ $message }}</small>@enderror</label>
                     <label class="form-field"><span>Email <b>*</b></span><input type="email" name="email" autocomplete="email" maxlength="255" required value="{{ old('email') }}">@error('email')<small class="field-error">{{ $message }}</small>@enderror</label>
                     <label class="form-field"><span>Phone <b>*</b></span><input type="tel" name="phone" autocomplete="tel" maxlength="50" required value="{{ old('phone') }}">@error('phone')<small class="field-error">{{ $message }}</small>@enderror</label>
-                    <label class="form-field form-field-wide"><span>Special requests <small>(optional)</small></span><textarea name="special_requests" rows="4" maxlength="2000" placeholder="Share anything you would like the lodge to know.">{{ old('special_requests') }}</textarea>@error('special_requests')<small class="field-error">{{ $message }}</small>@enderror</label>
+                    <label class="form-field form-field-wide"><span>Special requests <small>(optional)</small></span><textarea name="special_requests" rows="4" maxlength="2000" placeholder="Share anything you would like the hotel to know.">{{ old('special_requests') }}</textarea>@error('special_requests')<small class="field-error">{{ $message }}</small>@enderror</label>
                 </div>
             </section>
-            <section class="terms-summary"><p class="eyebrow">BEFORE YOU SEND</p><h2>Review the booking terms</h2><p>Your request is pending. No payment is collected through this form, and a room is not confirmed until the lodge contacts you.</p>
-                <div class="policy-mini"><strong>Payment terms</strong><span>{{ $site['settings']->payment_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the lodge' }}</span><a href="{{ route('public.policy', 'payment') }}">Read policy</a></div>
-                <div class="policy-mini"><strong>Cancellation terms</strong><span>{{ $site['settings']->cancellation_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the lodge' }}</span><a href="{{ route('public.policy', 'cancellation') }}">Read policy</a></div>
-                <div class="policy-mini"><strong>Booking terms</strong><span>{{ $site['settings']->booking_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the lodge' }}</span><a href="{{ route('public.policy', 'booking') }}">Read policy</a></div>
+            <section class="terms-summary"><p class="eyebrow">BEFORE YOU SEND</p><h2>Review the booking terms</h2><p>Your request is pending. No payment is collected through this form, and a room is not confirmed until the hotel contacts you.</p>
+                <div class="policy-mini"><strong>Payment terms</strong><span>{{ $site['settings']->payment_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the hotel' }}</span><a href="{{ route('public.policy', 'payment') }}">Read policy</a></div>
+                <div class="policy-mini"><strong>Cancellation terms</strong><span>{{ $site['settings']->cancellation_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the hotel' }}</span><a href="{{ route('public.policy', 'cancellation') }}">Read policy</a></div>
+                <div class="policy-mini"><strong>Booking terms</strong><span>{{ $site['settings']->booking_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the hotel' }}</span><a href="{{ route('public.policy', 'booking') }}">Read policy</a></div>
             </section>
-            @if($roomTypes->isEmpty())<div class="form-alert">Online requests are not available yet. Please contact the lodge directly.</div>@endif
-            <button class="button button-gold button-submit" type="submit" @disabled($roomTypes->isEmpty())>Send booking request <span aria-hidden="true">↗</span></button>
+            @if($site['tenant']?->is_demo)<div class="form-alert">{{ \App\Http\Controllers\PublicWebsiteController::DEMO_MESSAGE }}</div>
+            @elseif($roomTypes->isEmpty())<div class="form-alert">Online requests are not available yet. Please contact the hotel directly.</div>@endif
+            <button class="button button-gold button-submit" type="submit" @disabled($roomTypes->isEmpty() || $site['tenant']?->is_demo)>Send booking request <span aria-hidden="true">↗</span></button>
             <p class="fine-print">Your details will be used to respond to this booking request. See the <a href="{{ route('public.policy', 'privacy') }}">privacy policy</a>.</p>
         </form>
-        <aside class="booking-aside"><div class="booking-aside-card"><p class="eyebrow">YOUR ESTIMATE</p><h2>Stay summary</h2><dl><div><dt>Room</dt><dd data-room-name>Choose a room</dd></div><div><dt>Nights</dt><dd data-night-count>{{ $dates ? \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_in_date'])->diffInDays(\Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_out_date'])) : 'Choose dates' }}</dd></div><div><dt>Estimate</dt><dd data-price-total>—</dd></div></dl><p class="summary-note">The lodge confirms availability and final charges directly. This estimate uses the starting room rate and does not include fees or extras that have not been provided.</p></div>
-            <div class="booking-aside-contact"><h3>Need help?</h3><p>Ask the lodge before sending your request.</p><a href="mailto:{{ $site['settings']->contact_email ?: config('website.email') }}">{{ $site['settings']->contact_email ?: config('website.email') }}</a>@if($site['phone'])<a href="tel:{{ $site['phone'] }}">{{ $site['phone'] }}</a>@endif</div></aside>
+        <aside class="booking-aside"><div class="booking-aside-card"><p class="eyebrow">YOUR ESTIMATE</p><h2>Stay summary</h2><dl><div><dt>Room</dt><dd data-room-name>Choose a room</dd></div><div><dt>Nights</dt><dd data-night-count>{{ $dates ? \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_in_date'])->diffInDays(\Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_out_date'])) : 'Choose dates' }}</dd></div><div><dt>Estimate</dt><dd data-price-total>—</dd></div></dl><p class="summary-note">The hotel confirms availability and final charges directly. This estimate uses the starting room rate and does not include fees or extras that have not been provided.</p></div>
+            <div class="booking-aside-contact"><h3>Need help?</h3><p>Ask the hotel before sending your request.</p>@if($site['email'])<a href="mailto:{{ $site['email'] }}">{{ $site['email'] }}</a>@endif<a href="{{ route('public.contact') }}">Send a message</a>@if($site['phone'])<a href="tel:{{ $site['phone'] }}">{{ $site['phone'] }}</a>@endif</div></aside>
     </section>
 @endsection

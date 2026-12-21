@@ -1,0 +1,1 @@
+<span class="pa-status pa-status-{{ $status }}">{{ ['pending' => 'Waiting for approval', 'trial' => 'Trial', 'active' => 'Active', 'past_due' => 'Past due', 'suspended' => 'Suspended', 'cancelled' => 'Rejected / cancelled'][$status] ?? $status }}</span>

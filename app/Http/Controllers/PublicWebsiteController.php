@@ -9,6 +9,8 @@ use App\Models\Room;
 use App\Models\WebsiteEnquiry;
 use App\Models\WebsiteEntry;
 use App\Models\WebsiteSetting;
+use App\Support\Branding;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +27,8 @@ use Throwable;
 class PublicWebsiteController extends Controller
 {
     private const TIMEZONE = 'Africa/Dar_es_Salaam';
+
+    public const DEMO_MESSAGE = 'This is a demo listing on HOTEL TANZANIA. It does not accept booking requests or messages.';
 
     public function home(): View
     {
@@ -113,6 +117,10 @@ class PublicWebsiteController extends Controller
             return back()->with('enquiry_sent', true);
         }
 
+        if (app(TenantContext::class)->tenant()?->is_demo) {
+            throw ValidationException::withMessages(['message' => self::DEMO_MESSAGE]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'email' => ['required', 'email', 'max:255'],
@@ -124,9 +132,15 @@ class PublicWebsiteController extends Controller
         $enquiry = WebsiteEnquiry::create($data + ['delivery_status' => 'saved', 'status' => 'New']);
         $mailDelivered = false;
 
+        $recipient = $site['email'];
+
         try {
-            Mail::raw("Website enquiry #{$enquiry->id}\n\nName: {$data['name']}\nEmail: {$data['email']}\nPhone: ".($data['phone'] ?: 'Not provided')."\n\nMessage:\n{$data['message']}", function ($message) use ($site, $data): void {
-                $message->to($this->contactEmail($site['settings']))
+            if (! $recipient) {
+                throw new \RuntimeException('No contact e-mail configured for this hotel.');
+            }
+
+            Mail::raw("Website enquiry #{$enquiry->id} for {$site['name']}\n\nName: {$data['name']}\nEmail: {$data['email']}\nPhone: ".($data['phone'] ?: 'Not provided')."\n\nMessage:\n{$data['message']}", function ($message) use ($recipient, $data): void {
+                $message->to($recipient)
                     ->replyTo($data['email'], $data['name'])
                     ->subject('Website enquiry from '.$data['name']);
             });
@@ -193,6 +207,10 @@ class PublicWebsiteController extends Controller
 
     public function storeBooking(Request $request): RedirectResponse
     {
+        if (app(TenantContext::class)->tenant()?->is_demo) {
+            throw ValidationException::withMessages(['room_type' => self::DEMO_MESSAGE]);
+        }
+
         $today = CarbonImmutable::today(self::TIMEZONE)->toDateString();
         $data = $request->validate([
             'submission_token' => ['required', 'uuid'],
@@ -214,7 +232,7 @@ class PublicWebsiteController extends Controller
 
         $site = $this->siteContext();
         if (! $site['lodge']) {
-            throw ValidationException::withMessages(['room_type' => 'Online booking is not available yet. Please contact the lodge.']);
+            throw ValidationException::withMessages(['room_type' => 'Online booking is not available yet. Please contact the hotel.']);
         }
 
         $checkIn = CarbonImmutable::createFromFormat('Y-m-d', $data['check_in_date'], self::TIMEZONE);
@@ -244,7 +262,7 @@ class PublicWebsiteController extends Controller
 
                 $availableCount = $this->availableCount($site['lodge']->id, $data['room_type'], $checkIn, $checkOut, $inventory->pluck('id'));
                 if ($availableCount < 1) {
-                    throw ValidationException::withMessages(['room_type' => 'We have no remaining availability for those dates. Please choose different dates or contact the lodge.']);
+                    throw ValidationException::withMessages(['room_type' => 'We have no remaining availability for those dates. Please choose different dates or contact the hotel.']);
                 }
 
                 $rate = (float) $inventory->min('price_per_night');
@@ -296,7 +314,7 @@ class PublicWebsiteController extends Controller
         }
 
         if ($created) {
-            $this->sendBookingEmails($booking, $site['settings']);
+            $this->sendBookingEmails($booking, $site);
         }
 
         return $this->confirmationRedirect($booking);
@@ -314,22 +332,25 @@ class PublicWebsiteController extends Controller
         return view('website.confirmation', compact('site', 'booking'));
     }
 
-    private function sendBookingEmails(Booking $booking, WebsiteSetting $settings): void
+    private function sendBookingEmails(Booking $booking, array $site): void
     {
+        $settings = $site['settings'];
         $booking->loadMissing('guest');
         $mailer = $settings->smtp_enabled ? $this->bookingSmtpMailer($settings) : Mail::mailer();
         if ($settings->smtp_enabled && $settings->mail_from_address) {
-            $mailer->alwaysFrom($settings->mail_from_address, $settings->mail_from_name ?: config('app.name'));
+            $mailer->alwaysFrom($settings->mail_from_address, $settings->mail_from_name ?: $site['name']);
         }
-        $body = "Your booking request has been received and is pending lodge confirmation.\n\nReference: {$booking->booking_number}\nRoom type: {$booking->room_type}\nCheck-in: {$booking->check_in_date->format('d M Y')}\nCheck-out: {$booking->check_out_date->format('d M Y')}\nGuests: {$booking->number_of_guests}\nEstimated room total: ".number_format((float) $booking->room_total, 2)." {$settings->currency_code}\n\nNo payment has been taken and this is not a confirmed reservation. The lodge will contact you to confirm availability and payment terms.";
+        $body = "Your booking request at {$site['name']} has been received and is pending confirmation by the hotel.\n\nReference: {$booking->booking_number}\nRoom type: {$booking->room_type}\nCheck-in: {$booking->check_in_date->format('d M Y')}\nCheck-out: {$booking->check_out_date->format('d M Y')}\nGuests: {$booking->number_of_guests}\nEstimated room total: ".number_format((float) $booking->room_total, 2)." {$settings->currency_code}\n\nNo payment has been taken and this is not a confirmed reservation. The hotel will contact you to confirm availability and payment terms.";
 
         try {
             $mailer->raw($body, function ($message) use ($booking): void {
                 $message->to($booking->guest->email)->subject('Booking request received — '.$booking->booking_number);
             });
-            $mailer->raw($body, function ($message) use ($settings, $booking): void {
-                $message->to($this->contactEmail($settings))->subject('Pending booking request — '.$booking->booking_number);
-            });
+            if ($site['email']) {
+                $mailer->raw($body, function ($message) use ($site, $booking): void {
+                    $message->to($site['email'])->subject('Pending booking request — '.$booking->booking_number);
+                });
+            }
         } catch (Throwable $exception) {
             Log::warning('Booking request email could not be sent.', ['booking_id' => $booking->id]);
         }
@@ -378,30 +399,40 @@ class PublicWebsiteController extends Controller
 
     private function siteContext(): array
     {
-        $settings = WebsiteSetting::firstOrCreate(['id' => 1], [
-            'contact_email' => config('website.email'),
-            'currency_code' => config('website.currency'),
-            'hero_title' => config('website.name'),
+        // Always the hotel chosen by ResolvePublicTenant from /hotels/{hotel}.
+        $tenant = app(TenantContext::class)->tenant();
+
+        $settings = WebsiteSetting::firstOrCreate([], [
+            'contact_email' => $tenant?->email,
+            'currency_code' => $tenant?->currency ?: config('website.currency'),
         ]);
 
-        $lodgeId = $settings->lodge_id ?: config('website.lodge_id');
-        $lodge = $lodgeId ? Lodge::find($lodgeId) : null;
-        $lodge ??= Lodge::where('name', config('website.name'))->first();
+        $lodge = $settings->lodge_id ? Lodge::find($settings->lodge_id) : null;
         if (! $lodge && Lodge::count() === 1) {
             $lodge = Lodge::query()->first();
         }
-        $location = $settings->address ?: $lodge?->location;
-        if ($location && in_array(Str::lower(trim($location)), ['main lodge', 'lodge one'], true)) {
-            $location = null;
-        }
+        $location = self::publicLocation($settings->address ?: $lodge?->location);
         $phone = $settings->phone_number ?: $lodge?->phone_number;
+        $name = $tenant?->name ?: Branding::platformName();
+        $initials = Branding::initials($name);
+        $email = $settings->contact_email ?: ($tenant?->email ?: config('website.email'));
 
-        return compact('settings', 'lodge', 'location', 'phone');
+        return compact('settings', 'lodge', 'location', 'phone', 'tenant', 'name', 'initials', 'email');
     }
 
-    private function contactEmail(WebsiteSetting $settings): string
+    /**
+     * A location fit for public pages: hides placeholder values such as the
+     * "Main lodge" created for the default property.
+     */
+    public static function publicLocation(?string $location): ?string
     {
-        return $settings->contact_email ?: config('website.email');
+        $location = $location !== null ? trim($location) : null;
+
+        if (! $location || in_array(Str::lower($location), ['main lodge', 'lodge one'], true)) {
+            return null;
+        }
+
+        return $location;
     }
 
     private function roomTypes(?int $lodgeId, ?array $dates = null)
