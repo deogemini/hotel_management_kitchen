@@ -16,7 +16,8 @@
     <header class="pa-header">
         <a class="pa-brand" href="{{ route('platform.admin.index') }}"><img src="{{ asset('brand/logo-light.svg') }}" alt="{{ \App\Support\Branding::platformName() }}" width="120" height="40"><small>Platform admin</small></a>
         <nav>
-            <a href="{{ route('platform.admin.index') }}" @class(['active' => request()->routeIs('platform.admin.*')])>Hotels</a>
+            <a href="{{ route('platform.admin.index') }}" @class(['active' => request()->routeIs('platform.admin.index', 'platform.admin.hotels.*')])>Hotels</a>
+            <a href="{{ route('platform.admin.payments') }}" @class(['active' => request()->routeIs('platform.admin.payments')])>Payments</a>
             <a href="{{ route('platform.home') }}" target="_blank" rel="noopener">View website ↗</a>
             <span class="pa-user">{{ auth()->user()->name }}</span>
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form>

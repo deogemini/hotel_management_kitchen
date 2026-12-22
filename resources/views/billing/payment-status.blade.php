@@ -1,0 +1,1 @@
+<span class="pa-status pa-status-{{ ['completed' => 'active', 'pending' => 'pending'][$payment->status] ?? 'cancelled' }}">{{ ['completed' => 'Paid', 'pending' => 'Waiting', 'failed' => 'Failed', 'expired' => 'Expired', 'voided' => 'Cancelled'][$payment->status] ?? $payment->status }}</span>@if($payment->failure_reason)<small>{{ $payment->failure_reason }}</small>@endif

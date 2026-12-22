@@ -202,6 +202,14 @@
                     @endif
                     @endif
 
+                    @if($user?->tenant_id && $user->hasRole('hotel_manager'))
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('billing.show') }}">
+                            <i class="align-middle" data-feather="smartphone"></i> <span class="align-middle">Subscription</span>
+                        </a>
+                    </li>
+                    @endif
+
                     <li class="sidebar-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
                         <a class="sidebar-link" href="{{ route('profile.edit') }}">
                             <i class="align-middle" data-feather="user"></i> <span class="align-middle">Profile</span>
@@ -236,6 +244,13 @@
 
             <main class="content">
                 <div class="container-fluid p-0">
+                    @php($billedTenant = app(\App\Support\Tenancy\TenantContext::class)->tenant())
+                    @if($billedTenant && ! $billedTenant->is_demo && $billedTenant->isOperational() && ! $billedTenant->periodEnded() && $billedTenant->daysLeft() !== null && $billedTenant->daysLeft() <= 7 && \App\Services\Billing\SnippeClient::configured())
+                    <div class="alert alert-warning p-3" role="status">
+                        Your {{ $billedTenant->subscription_ends_at ? 'subscription' : 'free trial' }} ends on {{ $billedTenant->localDate($billedTenant->accessEndsAt()) }}.
+                        @if($user?->hasRole('hotel_manager'))<a class="alert-link" href="{{ route('billing.show') }}">Pay now by mobile money</a> and keep your remaining days.@else Please remind your manager to pay.@endif
+                    </div>
+                    @endif
                     @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}

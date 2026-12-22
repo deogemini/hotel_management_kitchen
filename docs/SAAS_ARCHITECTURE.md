@@ -90,7 +90,7 @@ The canonical list lives in `app/Support/Tenancy/TenantTables.php`.
 | 4 | Operational modules: per-hotel access pivot and hotel switcher, `lodges` hotel columns, per-hotel room/booking uniqueness review, report currency/timezone | Next |
 | 5 | Super Admin portal (`admin.` host, platform roles, tenant list/suspend/reactivate, audited time-limited support access with banner) | Planned |
 | 6 | Self-service registration and onboarding wizard (transactional tenant + hotel + owner + role cloning) | Planned |
-| 7 | Plans, subscriptions, invoices, feature/limit enforcement, reminders scheduler | Planned |
+| 7 | Subscriptions by USSD push, pay-first lock, reminders ([BILLING.md](BILLING.md)) | Built; needs Snippe keys. Platform invoices and limit enforcement still planned |
 | 8 | Branding and configuration: replace hard-coded "Hard Rock" text and `config/website.php` with tenant/hotel settings; per-hotel concurrency-safe document numbering | Planned |
 | 9 | Reporting levels, notifications, payment gateway abstraction (webhooks, idempotency) | Planned |
 | 10 | Security hardening (composite FKs, 2FA), performance, tenant-path file storage, deployment | Planned |

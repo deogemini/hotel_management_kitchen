@@ -70,7 +70,7 @@ return [
 
     /*
     | Subscription plans shown on the platform website (TZS per month).
-    | Display only until phase 7 enforces them. "features" lists only modules
+    | Prices are charged as they stand here (docs/BILLING.md); limits are checked only when paying. "features" lists only modules
     | the system has today.
     */
     'trial_days' => 14,

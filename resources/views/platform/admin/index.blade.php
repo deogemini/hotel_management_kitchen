@@ -31,7 +31,7 @@
                         <td>{{ config("saas.plans.{$tenant->plan}.name") ?? '—' }}</td>
                         <td>{{ $tenant->email ?: '—' }}<small>{{ $tenant->phone }}</small></td>
                         <td>{{ $counts['rooms'][$tenant->id] ?? 0 }} / {{ $counts['users'][$tenant->id] ?? 0 }}</td>
-                        <td>@include('platform.admin.partials.status', ['status' => $tenant->status])@if($tenant->status === 'trial' && $tenant->trial_ends_at)<small>until {{ $tenant->trial_ends_at->format('j M Y') }}</small>@endif</td>
+                        <td>@include('platform.admin.partials.status', ['status' => $tenant->status])@if($tenant->status === 'trial' && $tenant->trial_ends_at)<small>until {{ $tenant->trial_ends_at->format('j M Y') }}</small>@endif @if($tenant->status === 'active' && $tenant->subscription_ends_at) <small>paid until {{ $tenant->localDate($tenant->subscription_ends_at) }}</small>@endif @if($tenant->isOperational() && $tenant->periodEnded()) <span class="pa-status pa-status-past_due">Payment due</span>@endif</td>
                         <td>{{ $tenant->created_at?->format('j M Y') }}</td>
                         <td class="pa-actions">
                             @if($tenant->status === 'pending')

@@ -10,6 +10,8 @@
                 Registered {{ $tenant->created_at?->format('j M Y, H:i') }}
                 @if($tenant->approved_at) · approved {{ $tenant->approved_at->format('j M Y') }}@endif
                 @if($tenant->status === 'trial' && $tenant->trial_ends_at) · trial until {{ $tenant->trial_ends_at->format('j M Y') }}@endif
+                @if($tenant->subscription_ends_at) · paid until {{ $tenant->localDate($tenant->subscription_ends_at) }}@endif
+                @if($tenant->isOperational() && $tenant->periodEnded()) · <strong>payment due</strong>@endif
                 @if($tenant->suspended_at) · suspended {{ $tenant->suspended_at->format('j M Y') }}@endif
             </p>
         </div>
@@ -28,7 +30,7 @@
                 <label>Region<select name="region"><option value="">—</option>@foreach(array_unique([...$regions, ...array_filter([$tenant->region])]) as $region)<option @selected(old('region', $tenant->region) === $region)>{{ $region }}</option>@endforeach</select></label>
                 <label>Address<input name="address" maxlength="255" value="{{ old('address', $tenant->address) }}"></label>
                 <label>Plan<select name="plan"><option value="">—</option>@foreach($plans as $key => $plan)<option value="{{ $key }}" @selected(old('plan', $tenant->plan) === $key)>{{ $plan['name'] }} · TZS {{ number_format($plan['price']) }}</option>@endforeach</select></label>
-                <label>Trial ends<input type="date" name="trial_ends_at" value="{{ old('trial_ends_at', $tenant->trial_ends_at?->toDateString()) }}"></label>
+                <label>Free until <small>(extend to give more free days)</small><input type="date" name="trial_ends_at" value="{{ old('trial_ends_at', $tenant->trial_ends_at?->toDateString()) }}"></label>
                 <label class="pa-wide">Internal note<textarea name="review_note" rows="3" maxlength="2000">{{ old('review_note', $tenant->review_note) }}</textarea></label>
                 <div class="pa-wide"><button class="pa-btn pa-btn-primary" type="submit">Save details</button></div>
             </form>
@@ -58,6 +60,12 @@
                 <h2>Properties</h2>
                 <ul class="pa-list">@forelse($lodges as $lodge)<li><strong>{{ $lodge->name }}</strong><span>{{ $lodge->location }}</span></li>@empty<li>None yet</li>@endforelse</ul>
                 <p class="pa-muted">{{ $roomCount }} rooms</p>
+            </section>
+
+            <section class="pa-card">
+                <h2>Subscription payments</h2>
+                <ul class="pa-list">@forelse($payments as $payment)<li><strong>TZS {{ number_format($payment->amount) }} · {{ $payment->planName() }}</strong><span>{{ $tenant->localDate($payment->created_at) }} · @include('billing.payment-status')</span></li>@empty<li>None yet</li>@endforelse</ul>
+                @unless($tenant->accessEndsAt())<p class="pa-muted">This hotel is not billed. Set “Free until” to start billing it after that date.</p>@endunless
             </section>
 
             <section class="pa-card">

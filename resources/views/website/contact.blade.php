@@ -19,8 +19,8 @@
                 <label class="form-field"><span>Email <b>*</b></span><input type="email" name="email" autocomplete="email" maxlength="255" required value="{{ old('email') }}">@error('email')<small class="field-error">{{ $message }}</small>@enderror</label>
                 <label class="form-field"><span>Phone <small>(optional)</small></span><input type="tel" name="phone" autocomplete="tel" maxlength="50" value="{{ old('phone') }}">@error('phone')<small class="field-error">{{ $message }}</small>@enderror</label>
                 <label class="form-field"><span>Your message <b>*</b></span><textarea name="message" rows="6" maxlength="4000" required>{{ old('message') }}</textarea>@error('message')<small class="field-error">{{ $message }}</small>@enderror</label>
-                @if($site['tenant']?->is_demo)<div class="form-alert">{{ \App\Http\Controllers\PublicWebsiteController::DEMO_MESSAGE }}</div>@endif
-                <button class="button button-dark button-full" type="submit" @disabled($site['tenant']?->is_demo)>Send enquiry <span aria-hidden="true">↗</span></button>
+                @if($site['tenant']?->onlineRequestsClosed())<div class="form-alert">{{ $site['tenant']->onlineRequestsClosed() }}</div>@endif
+                <button class="button button-dark button-full" type="submit" @disabled($site['tenant']?->onlineRequestsClosed())>Send enquiry <span aria-hidden="true">↗</span></button>
                 <p class="fine-print">Your information will be used to respond to this enquiry. Read our <a href="{{ route('public.policy', 'privacy') }}">privacy policy</a>.</p>
             </form>
         </div>

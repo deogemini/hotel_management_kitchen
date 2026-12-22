@@ -26,7 +26,7 @@ class RemoveDemoHotels extends Command
     /** Any row here means real activity: refuse to delete. */
     private const ACTIVITY_TABLES = [
         'bookings', 'guests', 'companies', 'invoices', 'payments', 'restaurant_orders',
-        'other_charges', 'purchases', 'stock_movements', 'expenses', 'website_enquiries', 'users',
+        'other_charges', 'purchases', 'stock_movements', 'expenses', 'website_enquiries', 'users', 'subscription_payments',
     ];
 
     public function handle(TenantContext $context): int

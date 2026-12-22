@@ -32,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: \App\Http\Middleware\ResolvePublicTenant::class,
         );
 
+        // Snippe can't send a CSRF token; the controller checks its signature.
+        $middleware->validateCsrfTokens(except: ['webhooks/snippe']);
+
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,

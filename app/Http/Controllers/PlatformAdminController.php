@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\Billing\SnippeClient;
 use App\Services\HotelOnboarding;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,6 +65,19 @@ class PlatformAdminController extends Controller
             'roomCount' => DB::table('rooms')->where('tenant_id', $tenant->id)->count(),
             'plans' => config('saas.plans', []),
             'regions' => config('saas.regions', []),
+            'payments' => $tenant->subscriptionPayments()->latest('id')->limit(10)->get(),
+        ]);
+    }
+
+    public function payments(): View
+    {
+        $completed = SubscriptionPayment::where('status', SubscriptionPayment::COMPLETED);
+
+        return view('platform.admin.payments', [
+            'payments' => SubscriptionPayment::with('tenant')->latest('id')->paginate(25),
+            'total' => (clone $completed)->sum('amount'),
+            'monthTotal' => (clone $completed)->where('completed_at', '>=', now('Africa/Dar_es_Salaam')->startOfMonth()->utc())->sum('amount'),
+            'configured' => SnippeClient::configured(),
         ]);
     }
 

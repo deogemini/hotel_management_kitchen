@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckInOutController;
 use App\Http\Controllers\DashboardController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\SmsSettingController;
+use App\Http\Controllers\SnippeWebhookController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -44,6 +46,7 @@ Route::get('/for-hotels/register/thanks', [HotelRegistrationController::class, '
 // Platform super-admin area (users with no tenant and platform_role super_admin).
 Route::middleware(['auth', 'platform.admin'])->prefix('platform-admin')->name('platform.admin.')->group(function () {
     Route::get('/', [PlatformAdminController::class, 'index'])->name('index');
+    Route::get('/payments', [PlatformAdminController::class, 'payments'])->name('payments');
     Route::get('/hotels/{tenant}', [PlatformAdminController::class, 'edit'])->name('hotels.edit');
     Route::put('/hotels/{tenant}', [PlatformAdminController::class, 'update'])->name('hotels.update');
     Route::post('/hotels/{tenant}/approve', [PlatformAdminController::class, 'approve'])->name('hotels.approve');
@@ -85,6 +88,15 @@ foreach ([
 }
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'tenant'])->name('dashboard');
+
+// Hotel subscription: stays open when the trial or paid period has ended.
+Route::middleware(['auth', 'tenant:unpaid'])->prefix('billing')->name('billing.')->group(function () {
+    Route::get('/', [BillingController::class, 'show'])->name('show');
+    Route::post('/pay', [BillingController::class, 'pay'])->middleware('throttle:6,1')->name('pay');
+    Route::get('/payments/{payment}/status', [BillingController::class, 'status'])->name('status');
+    Route::post('/payments/{payment}/resend', [BillingController::class, 'resend'])->middleware('throttle:3,1')->name('resend');
+});
+Route::post('/webhooks/snippe', SnippeWebhookController::class)->name('webhooks.snippe');
 
 // Hotel application: authenticated members of the active tenant only.
 Route::middleware(['auth', 'tenant'])->group(function () {

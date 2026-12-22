@@ -35,6 +35,15 @@ return [
         ],
     ],
 
+    // Subscription payments by USSD push (https://docs.snippe.sh).
+    'snippe' => [
+        'base_url' => env('SNIPPE_BASE_URL', 'https://api.snippe.sh'),
+        'api_key' => env('SNIPPE_API_KEY'),
+        'webhook_secret' => env('SNIPPE_WEBHOOK_SECRET'),
+        // Only needed when the public address differs from APP_URL.
+        'webhook_url' => env('SNIPPE_WEBHOOK_URL'),
+    ],
+
     'flex_sms' => [
         'base_url' => env('FLEX_SMS_BASE_URL', 'https://sms.flex.co.tz'),
         'client_id' => env('FLEX_SMS_CLIENT_ID', 'F00102'),

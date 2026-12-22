@@ -31,9 +31,9 @@
                 <div class="policy-mini"><strong>Cancellation terms</strong><span>{{ $site['settings']->cancellation_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the hotel' }}</span><a href="{{ route('public.policy', 'cancellation') }}">Read policy</a></div>
                 <div class="policy-mini"><strong>Booking terms</strong><span>{{ $site['settings']->booking_policy_approved ? 'Approved policy' : 'Draft policy — confirm terms with the hotel' }}</span><a href="{{ route('public.policy', 'booking') }}">Read policy</a></div>
             </section>
-            @if($site['tenant']?->is_demo)<div class="form-alert">{{ \App\Http\Controllers\PublicWebsiteController::DEMO_MESSAGE }}</div>
+            @if($site['tenant']?->onlineRequestsClosed())<div class="form-alert">{{ $site['tenant']->onlineRequestsClosed() }}</div>
             @elseif($roomTypes->isEmpty())<div class="form-alert">Online requests are not available yet. Please contact the hotel directly.</div>@endif
-            <button class="button button-gold button-submit" type="submit" @disabled($roomTypes->isEmpty() || $site['tenant']?->is_demo)>Send booking request <span aria-hidden="true">↗</span></button>
+            <button class="button button-gold button-submit" type="submit" @disabled($roomTypes->isEmpty() || $site['tenant']?->onlineRequestsClosed())>Send booking request <span aria-hidden="true">↗</span></button>
             <p class="fine-print">Your details will be used to respond to this booking request. See the <a href="{{ route('public.policy', 'privacy') }}">privacy policy</a>.</p>
         </form>
         <aside class="booking-aside"><div class="booking-aside-card"><p class="eyebrow">YOUR ESTIMATE</p><h2>Stay summary</h2><dl><div><dt>Room</dt><dd data-room-name>Choose a room</dd></div><div><dt>Nights</dt><dd data-night-count>{{ $dates ? \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_in_date'])->diffInDays(\Carbon\CarbonImmutable::createFromFormat('Y-m-d', $dates['check_out_date'])) : 'Choose dates' }}</dd></div><div><dt>Estimate</dt><dd data-price-total>—</dd></div></dl><p class="summary-note">The hotel confirms availability and final charges directly. This estimate uses the starting room rate and does not include fees or extras that have not been provided.</p></div>

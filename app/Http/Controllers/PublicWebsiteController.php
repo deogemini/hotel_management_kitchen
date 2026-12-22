@@ -28,8 +28,6 @@ class PublicWebsiteController extends Controller
 {
     private const TIMEZONE = 'Africa/Dar_es_Salaam';
 
-    public const DEMO_MESSAGE = 'This is a demo listing on HOTEL TANZANIA. It does not accept booking requests or messages.';
-
     public function home(): View
     {
         $site = $this->siteContext();
@@ -117,8 +115,8 @@ class PublicWebsiteController extends Controller
             return back()->with('enquiry_sent', true);
         }
 
-        if (app(TenantContext::class)->tenant()?->is_demo) {
-            throw ValidationException::withMessages(['message' => self::DEMO_MESSAGE]);
+        if ($closed = app(TenantContext::class)->tenant()?->onlineRequestsClosed()) {
+            throw ValidationException::withMessages(['message' => $closed]);
         }
 
         $data = $request->validate([
@@ -207,8 +205,8 @@ class PublicWebsiteController extends Controller
 
     public function storeBooking(Request $request): RedirectResponse
     {
-        if (app(TenantContext::class)->tenant()?->is_demo) {
-            throw ValidationException::withMessages(['room_type' => self::DEMO_MESSAGE]);
+        if ($closed = app(TenantContext::class)->tenant()?->onlineRequestsClosed()) {
+            throw ValidationException::withMessages(['room_type' => $closed]);
         }
 
         $today = CarbonImmutable::today(self::TIMEZONE)->toDateString();

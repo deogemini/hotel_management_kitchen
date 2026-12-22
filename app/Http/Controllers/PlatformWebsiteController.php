@@ -151,7 +151,8 @@ class PlatformWebsiteController extends Controller
     {
         return $this->context->withoutTenancy(function (): Collection {
             // Real hotels first, sample (demo) hotels after them.
-            $tenants = Tenant::whereIn('status', Tenant::OPERATIONAL_STATUSES)->orderBy('is_demo')->orderBy('name')->get();
+            $tenants = Tenant::whereIn('status', Tenant::OPERATIONAL_STATUSES)->orderBy('is_demo')->orderBy('name')->get()
+                ->reject(fn (Tenant $tenant) => $tenant->mustPay())->values();
             if ($tenants->isEmpty()) {
                 return collect();
             }

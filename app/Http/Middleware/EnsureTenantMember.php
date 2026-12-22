@@ -19,7 +19,7 @@ class EnsureTenantMember
 {
     public function __construct(private readonly TenantContext $context) {}
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
         $user = $request->user();
         $tenant = $this->context->tenant();
@@ -34,6 +34,13 @@ class EnsureTenantMember
 
         if (! $tenant->isOperational()) {
             abort(403, 'This hotel account is '.str_replace('_', ' ', $tenant->status).'. Please contact the platform administrator.');
+        }
+
+        // "tenant:unpaid" keeps the subscription page itself open.
+        if ($mode !== 'unpaid' && $tenant->mustPay()) {
+            return $request->expectsJson()
+                ? response()->json(['message' => 'The hotel subscription has ended. Please pay to continue.'], 402)
+                : redirect()->route('billing.show');
         }
 
         return $next($request);
