@@ -68,7 +68,7 @@
                     '{{ asset('img/rooms.jpg') }}',
                     '{{ asset('img/hotel-room-service.webp') }}',
                     '{{ asset('img/breakfast.jpeg') }}',
-                    '{{ asset('img/menuatbed.jpg') }}'
+                    '{{ asset('img/kilimanjaro.svg') }}'
                 ];
                 let currentIndex = 0;
 
