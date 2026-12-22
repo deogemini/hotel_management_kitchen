@@ -12,7 +12,7 @@
                 @endif
                 <div class="mb-4">
                     <a href="{{ route('dashboard') }}" class="btn btn-primary me-2">Rudi Dashboard</a>
-                    <a href="https://wa.me/255676994832" class="btn btn-success me-2" target="_blank">Wasiliana WhatsApp: +255 676 994 832</a>
+                    @if($support = \App\Support\Branding::supportWhatsappUrl())<a href="{{ $support }}" class="btn btn-success me-2" target="_blank" rel="noopener">Wasiliana WhatsApp: {{ config('saas.support_whatsapp') }}</a>@endif
                     <a href="mailto:eportsolution@gmail.com" class="btn btn-outline-secondary">Tutumie Barua Pepe: eportsolution@gmail.com</a>
                 </div>
                 <div class="text-muted">

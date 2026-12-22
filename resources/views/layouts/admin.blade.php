@@ -215,6 +215,14 @@
                             <i class="align-middle" data-feather="user"></i> <span class="align-middle">Profile</span>
                         </a>
                     </li>
+
+                    @if($support = \App\Support\Branding::supportWhatsappUrl())
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ $support }}" target="_blank" rel="noopener">
+                            <i class="align-middle" data-feather="message-circle"></i> <span class="align-middle">Help on WhatsApp</span>
+                        </a>
+                    </li>
+                    @endif
                 </ul>
             </div>
         </nav>

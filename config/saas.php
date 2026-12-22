@@ -68,6 +68,9 @@ return [
     */
     'sales_email' => env('SAAS_SALES_EMAIL'),
 
+    // Platform support for hotels (not for a hotel's guests). Empty hides the links.
+    'support_whatsapp' => env('SAAS_SUPPORT_WHATSAPP', '+255 676 994 832'),
+
     /*
     | Subscription plans shown on the platform website (TZS per month).
     | Prices are charged as they stand here (docs/BILLING.md); limits are checked only when paying. "features" lists only modules

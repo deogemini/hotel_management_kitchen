@@ -98,6 +98,10 @@
                 </tbody></table></div>
             </section>
         @endif
+
+        @if($support = \App\Support\Branding::supportWhatsappUrl('Hello, I need help with the subscription of '.$tenant->name.'.'))
+            <p class="pa-muted">Need help paying? <a href="{{ $support }}" target="_blank" rel="noopener">WhatsApp {{ config('saas.support_whatsapp') }}</a></p>
+        @endif
     </main>
     <script>
         (() => {

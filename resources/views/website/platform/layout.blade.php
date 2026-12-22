@@ -64,6 +64,7 @@
                 <a href="{{ route('platform.for-hotels') }}">Features &amp; plans</a>
                 <a href="{{ route('platform.register') }}">Register your hotel</a>
                 <a href="{{ route('login') }}">Hotel login</a>
+                @if($support = \App\Support\Branding::supportWhatsappUrl())<a href="{{ $support }}" target="_blank" rel="noopener">WhatsApp {{ config('saas.support_whatsapp') }}</a>@endif
                 @if(config('saas.sales_email'))<a href="mailto:{{ config('saas.sales_email') }}">{{ config('saas.sales_email') }}</a>@endif
             </div>
             <div>

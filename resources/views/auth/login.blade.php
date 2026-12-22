@@ -61,6 +61,10 @@
                     <span>{{ __('Log in') }}</span>
                 </button>
             </form>
+
+            @if($support = \App\Support\Branding::supportWhatsappUrl())
+                <p class="mt-4 text-center text-sm text-gray-600">Need help? <a class="font-semibold text-cyan-700 hover:text-cyan-800" href="{{ $support }}" target="_blank" rel="noopener">WhatsApp {{ config('saas.support_whatsapp') }}</a></p>
+            @endif
         </div>
     </div>
 

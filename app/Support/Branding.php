@@ -18,6 +18,14 @@ class Branding
         return (string) config('app.name', 'HOTEL TANZANIA');
     }
 
+    /** wa.me link to platform support, or null when no number is set. */
+    public static function supportWhatsappUrl(?string $message = null): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) config('saas.support_whatsapp'));
+
+        return $digits === '' ? null : 'https://wa.me/'.$digits.($message ? '?text='.rawurlencode($message) : '');
+    }
+
     /**
      * First word and the rest, for the two-line brand lockup.
      *

@@ -258,4 +258,17 @@ class PlatformWebsiteTest extends TestCase
 
         return $tenant;
     }
+
+    public function test_support_whatsapp_is_shown_and_can_be_changed_or_hidden(): void
+    {
+        foreach (['platform.home', 'login'] as $route) {
+            $this->get(route($route))->assertOk()->assertSee('https://wa.me/255676994832', false)->assertSee('+255 676 994 832');
+        }
+
+        config(['saas.support_whatsapp' => '+255 700 000 001']);
+        $this->get(route('login'))->assertSee('https://wa.me/255700000001', false);
+
+        config(['saas.support_whatsapp' => null]);
+        $this->get(route('login'))->assertOk()->assertDontSee('wa.me', false);
+    }
 }
