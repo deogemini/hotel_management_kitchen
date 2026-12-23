@@ -2,6 +2,7 @@
 
 @section('title', $search !== '' ? 'Hotels matching “'.$search.'”' : 'Hotels')
 @section('description', 'Browse hotels and lodges on '.\App\Support\Branding::platformName().' and send a booking request directly to the hotel.')
+@section('robots', ($search !== '' || $dates !== []) ? 'noindex,follow' : 'index,follow')
 
 @section('content')
     <section class="page-hero page-hero-compact"><div class="wrap"><p class="eyebrow eyebrow-light">FIND YOUR STAY</p><h1>Hotels</h1><p>Every hotel here manages its own rooms, rates and bookings on {{ \App\Support\Branding::platformName() }}.</p></div></section>

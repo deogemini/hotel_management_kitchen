@@ -2,6 +2,7 @@
 @php($platformName = \App\Support\Branding::platformName())
 @section('title', 'Register your hotel')
 @section('description', 'Register your hotel or lodge on '.$platformName.'. Your free trial starts once the registration is approved.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
     <section class="page-hero page-hero-compact"><div class="wrap"><p class="eyebrow eyebrow-light">REGISTER YOUR HOTEL</p><h1>Bring your hotel to {{ $platformName }}.</h1><p>Fill in your hotel and owner details. Our team reviews every registration{{ $trialDays ? ', and your '.$trialDays.'-day free trial starts once it’s approved' : '' }}.</p></div></section>

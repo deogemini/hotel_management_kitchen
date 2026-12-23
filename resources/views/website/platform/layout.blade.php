@@ -1,5 +1,29 @@
 @php
     $platformName = \App\Support\Branding::platformName();
+    $pageTitle = trim($__env->yieldContent('title', 'Hotels in Tanzania | Book direct'));
+    $pageDescription = trim($__env->yieldContent('description', 'Find hotels and lodges across Tanzania, compare rooms and rates, and send booking requests directly to the hotel on '.$platformName.'.'));
+    $pageRobots = trim($__env->yieldContent('robots', 'index,follow'));
+    $canonicalUrl = url()->current();
+    $socialImage = asset('img/rooms.jpg');
+    $platformSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => route('platform.home').'#organization',
+                'name' => $platformName,
+                'url' => route('platform.home'),
+                'logo' => asset('brand/logo.svg'),
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => route('platform.home').'#website',
+                'name' => $platformName,
+                'url' => route('platform.home'),
+                'publisher' => ['@id' => route('platform.home').'#organization'],
+            ],
+        ],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -7,8 +31,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@hasSection('title')@yield('title') | @endif{{ $platformName }}</title>
-    <meta name="description" content="@yield('description', 'Find hotels and lodges across Tanzania, check rates and send booking requests directly to the hotel on '.$platformName.'.')">
+    <title>{{ $pageTitle }} | {{ $platformName }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="{{ $pageRobots }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $platformName }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $socialImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $socialImage }}">
+    <script type="application/ld+json">@json($platformSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)</script>
     <meta name="theme-color" content="#171916">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('icons/hotel-180.png') }}">

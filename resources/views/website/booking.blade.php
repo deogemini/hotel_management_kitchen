@@ -1,6 +1,7 @@
 @extends('website.layout')
 @section('title', 'Book your stay')
 @section('description', 'Send a room booking request to '.$site['name'].'. Requests remain pending until the hotel confirms availability.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
     <section class="page-hero page-hero-compact"><div class="wrap"><p class="eyebrow eyebrow-light">YOUR STAY STARTS HERE</p><h1>Make a booking request</h1><p>Your request will remain pending until the hotel confirms availability and final terms.</p></div></section>

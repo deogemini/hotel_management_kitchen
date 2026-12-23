@@ -1,6 +1,7 @@
 @extends('website.layout')
 @section('title', 'Booking request received')
 @section('description', 'Your booking request was received and is pending confirmation from '.$site['name'].'.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
     <section class="section wrap confirmation-wrap">

@@ -1,6 +1,7 @@
 @extends('website.layout')
 @section('title', $activePolicy['title'])
 @section('description', $activePolicy['title'].' for '.$site['name'].'.')
+@section('robots', $activePolicy['approved'] && filled($activePolicy['content']) ? 'index,follow' : 'noindex,follow')
 
 @section('content')
     <section class="page-hero page-hero-compact"><div class="wrap"><p class="eyebrow eyebrow-light">GUEST INFORMATION</p><h1>{{ $activePolicy['title'] }}</h1><p>Policy information for planning your stay.</p></div></section>

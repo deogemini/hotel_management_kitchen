@@ -1,5 +1,32 @@
 @php
     $platformName = \App\Support\Branding::platformName();
+    $pageTitle = trim($__env->yieldContent('title', 'Hotel in '.($site['location'] ?: 'Tanzania')));
+    $fullTitle = str_contains($pageTitle, $site['name']) ? $pageTitle : $pageTitle.' | '.$site['name'];
+    $pageDescription = trim($__env->yieldContent('description', 'Explore rooms, check availability, and contact '.$site['name'].' on '.$platformName.'.'));
+    $defaultRobots = request()->routeIs('public.booking', 'public.confirmation')
+        ? 'noindex,nofollow'
+        : (request()->routeIs('public.rooms', 'public.room') && (request()->filled('check_in_date') || request()->filled('check_out_date'))
+            ? 'noindex,follow'
+            : 'index,follow');
+    $pageRobots = trim($__env->yieldContent('robots', $defaultRobots));
+    $canonicalUrl = url()->current();
+    $socialImage = $site['settings']->hero_image_path
+        ? url(\Illuminate\Support\Facades\Storage::disk('public')->url($site['settings']->hero_image_path))
+        : null;
+    $hotelSchema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Hotel',
+        '@id' => route('public.home').'#hotel',
+        'name' => $site['name'],
+        'url' => route('public.home'),
+        'description' => $pageDescription,
+        'image' => $socialImage,
+        'telephone' => $site['phone'],
+        'email' => $site['email'],
+        'address' => $site['settings']->address ?: $site['location'],
+        'checkinTime' => $site['settings']->check_in_time,
+        'checkoutTime' => $site['settings']->check_out_time,
+    ], fn ($value) => $value !== null && $value !== '');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -7,8 +34,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Welcome') | {{ $site['name'] }} · {{ $platformName }}</title>
-    <meta name="description" content="@yield('description', 'Explore rooms, check availability, and contact '.$site['name'].' on '.$platformName.'.')">
+    <title>{{ $fullTitle }} | {{ $platformName }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="{{ $pageRobots }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $platformName }}">
+    <meta property="og:title" content="{{ $fullTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    @if($socialImage)<meta property="og:image" content="{{ $socialImage }}">@endif
+    <meta name="twitter:card" content="{{ $socialImage ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $fullTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    @if($socialImage)<meta name="twitter:image" content="{{ $socialImage }}">@endif
+    <script type="application/ld+json">@json($hotelSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)</script>
     <meta name="theme-color" content="#171916">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('icons/hotel-180.png') }}">

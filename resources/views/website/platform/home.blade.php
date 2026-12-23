@@ -1,5 +1,6 @@
 @extends('website.platform.layout')
 
+@section('title', 'Hotels in Tanzania | Compare and book direct')
 @section('description', 'Find hotels and lodges across Tanzania on '.\App\Support\Branding::platformName().'. Compare rooms and rates, then send a booking request straight to the hotel.')
 
 @section('content')

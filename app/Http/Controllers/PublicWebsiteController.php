@@ -172,9 +172,19 @@ class PublicWebsiteController extends Controller
         $site = $this->siteContext();
         $urls = [
             route('public.home'), route('public.rooms'), route('public.facilities'), route('public.gallery'),
-            route('public.about'), route('public.contact'), route('public.policy', 'booking'),
-            route('public.policy', 'cancellation'), route('public.policy', 'payment'), route('public.policy', 'privacy'),
+            route('public.about'), route('public.contact'),
         ];
+        foreach ([
+            'booking' => ['booking_policy_approved', 'booking_policy'],
+            'cancellation' => ['cancellation_policy_approved', 'cancellation_policy'],
+            'payment' => ['payment_policy_approved', 'payment_policy'],
+            'privacy' => ['privacy_policy_approved', 'privacy_policy'],
+        ] as $policy => [$approvalColumn, $contentColumn]) {
+            if ($site['settings']->{$approvalColumn} && filled($site['settings']->{$contentColumn})) {
+                $urls[] = route('public.policy', $policy);
+            }
+        }
+
         foreach ($this->roomTypes($site['lodge']?->id) as $room) {
             $urls[] = route('public.room', $room->slug);
         }

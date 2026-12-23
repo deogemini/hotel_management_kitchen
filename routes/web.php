@@ -35,6 +35,16 @@ Route::get('/', [PlatformWebsiteController::class, 'home'])->middleware('public.
 Route::get('/hotels', [PlatformWebsiteController::class, 'hotels'])->middleware('public.visitor')->name('platform.hotels');
 Route::get('/for-hotels', [PlatformWebsiteController::class, 'forHotels'])->middleware('public.visitor')->name('platform.for-hotels');
 Route::get('/sitemap.xml', [PlatformWebsiteController::class, 'sitemap'])->name('platform.sitemap');
+Route::get('/robots.txt', function (\Illuminate\Http\Request $request) {
+    $tenant = app(\App\Support\Tenancy\TenantResolver::class)->fromHost($request->getHost());
+    $sitemapUrl = $tenant
+        ? route('public.sitemap', ['hotel' => $tenant->slug])
+        : route('platform.sitemap');
+
+    return response("User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /dashboard\nDisallow: /platform-admin\nDisallow: /login\nDisallow: /for-hotels/register\nDisallow: /reservation/\n\nSitemap: {$sitemapUrl}\n", 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('platform.robots');
 
 // Hotel self-registration: creates a pending organization for a super admin to review.
 Route::middleware('guest')->group(function () {

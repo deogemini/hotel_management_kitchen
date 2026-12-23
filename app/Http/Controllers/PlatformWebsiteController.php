@@ -97,10 +97,28 @@ class PlatformWebsiteController extends Controller
     public function sitemap(): Response
     {
         $urls = [route('platform.home'), route('platform.hotels'), route('platform.for-hotels')];
+        $hotels = $this->directory();
+        $roomTypesByTenant = Room::acrossTenants()
+            ->whereIn('tenant_id', $hotels->pluck('tenant_id'))
+            ->where('status', '!=', 'Maintenance')
+            ->orderBy('room_type')
+            ->get(['tenant_id', 'room_type'])
+            ->groupBy('tenant_id')
+            ->map(fn ($rooms) => $rooms->pluck('room_type')->unique());
 
-        foreach ($this->directory() as $hotel) {
-            $urls[] = route('public.home', ['hotel' => $hotel->slug]);
-            $urls[] = route('public.rooms', ['hotel' => $hotel->slug]);
+        foreach ($hotels as $hotel) {
+            $routeParameters = ['hotel' => $hotel->slug];
+            foreach (['home', 'rooms', 'facilities', 'gallery', 'about', 'contact'] as $page) {
+                $urls[] = route('public.'.$page, $routeParameters);
+            }
+
+            foreach ($hotel->public_policies as $policy) {
+                $urls[] = route('public.policy', $routeParameters + ['policy' => $policy]);
+            }
+
+            foreach ($roomTypesByTenant->get($hotel->tenant_id, collect()) as $roomType) {
+                $urls[] = route('public.room', $routeParameters + ['roomType' => Str::slug($roomType)]);
+            }
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
@@ -194,6 +212,7 @@ class PlatformWebsiteController extends Controller
 
                 return (object) [
                     'slug' => $tenant->slug,
+                    'tenant_id' => $tenant->id,
                     'name' => $tenant->name,
                     'initials' => Branding::initials($tenant->name),
                     'location' => $location,
@@ -201,6 +220,12 @@ class PlatformWebsiteController extends Controller
                     'region' => $tenant->region,
                     'is_demo' => (bool) $tenant->is_demo,
                     'tagline' => $setting?->hero_subtitle,
+                    'public_policies' => $setting ? collect([
+                        'booking' => [$setting->booking_policy_approved, $setting->booking_policy],
+                        'cancellation' => [$setting->cancellation_policy_approved, $setting->cancellation_policy],
+                        'payment' => [$setting->payment_policy_approved, $setting->payment_policy],
+                        'privacy' => [$setting->privacy_policy_approved, $setting->privacy_policy],
+                    ])->filter(fn (array $policy) => $policy[0] && filled($policy[1]))->keys()->all() : [],
                     'image_url' => $imagePath ? Storage::disk('public')->url($imagePath) : null,
                     'min_rate' => $rate ? (float) $rate->min_rate : null,
                     'currency' => $setting?->currency_code ?: ($tenant->currency ?: config('website.currency')),

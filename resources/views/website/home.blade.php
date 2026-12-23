@@ -1,7 +1,7 @@
 @extends('website.layout')
 
-@section('title', 'Welcome')
-@section('description', 'Welcome to '.$site['name'].'. Explore room categories, view current rates, and send a booking request.')
+@section('title', $site['name'].' | Hotel in '.($site['location'] ?: 'Tanzania'))
+@section('description', 'Explore rooms, current rates, and hotel facilities at '.$site['name'].($site['location'] ? ' in '.$site['location'] : ', Tanzania').'. Contact the hotel or send a booking request online.')
 
 @section('content')
     <section class="hero">
