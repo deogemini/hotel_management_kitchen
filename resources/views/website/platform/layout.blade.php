@@ -74,6 +74,25 @@
         </div>
         <div class="footer-bottom wrap">
             <span>© {{ now()->year }} {{ $platformName }}</span>
+            @php
+                $visitorStats = \App\Models\PlatformWebsiteStats::query()->find(1);
+                $visitorNow = now('Africa/Dar_es_Salaam');
+                $visitorsToday = $visitorStats?->website_visitors_today_date?->toDateString() === $visitorNow->toDateString()
+                    ? $visitorStats->website_visitors_today
+                    : 0;
+                $visitorsThisWeek = $visitorStats?->website_visitors_week_start?->toDateString() === $visitorNow->copy()->startOfWeek(\Carbon\Carbon::MONDAY)->toDateString()
+                    ? $visitorStats->website_visitors_this_week
+                    : 0;
+                $visitorsThisMonth = $visitorStats?->website_visitors_month_start?->toDateString() === $visitorNow->copy()->startOfMonth()->toDateString()
+                    ? $visitorStats->website_visitors_this_month
+                    : 0;
+            @endphp
+            <span class="visitor-count" aria-label="Website visitors">
+                Visitors: {{ number_format($visitorStats?->website_visitors ?? 1000) }}
+                · Today: {{ number_format($visitorsToday) }}
+                · This week: {{ number_format($visitorsThisWeek) }}
+                · This month: {{ number_format($visitorsThisMonth) }}
+            </span>
         </div>
     </footer>
 </body>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Tenant;
+use App\Models\PlatformWebsiteStats;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -19,18 +20,25 @@ class TrackPublicWebsiteVisitor
         $response = $next($request);
         $routeName = $request->route()?->getName();
         $tenant = $this->context->tenant();
+        $isHotelPage = $tenant
+            && $routeName !== 'public.sitemap'
+            && str_starts_with((string) $routeName, 'public.');
+        $isPlatformPage = ! $tenant && in_array($routeName, [
+            'platform.home', 'platform.hotels', 'platform.for-hotels',
+        ], true);
 
         if (
-            $tenant
+            ($isHotelPage || $isPlatformPage)
             && $request->isMethod('GET')
-            && $routeName !== 'public.sitemap'
-            && str_starts_with((string) $routeName, 'public.')
             && ! $request->user()
             && $response->isSuccessful()
             && str_contains((string) $response->headers->get('Content-Type'), 'text/html')
         ) {
-            $tenantId = $tenant->getKey();
-            $visitorNow = CarbonImmutable::now($tenant->timezone ?: 'Africa/Dar_es_Salaam');
+            $counterClass = $isHotelPage ? Tenant::class : PlatformWebsiteStats::class;
+            $counterId = $isHotelPage ? $tenant->getKey() : 1;
+            $sessionScope = $isHotelPage ? (string) $counterId : 'platform';
+            $timezone = $isHotelPage ? ($tenant->timezone ?: 'Africa/Dar_es_Salaam') : 'Africa/Dar_es_Salaam';
+            $visitorNow = CarbonImmutable::now($timezone);
             $periods = [
                 'today' => [
                     'date' => $visitorNow->toDateString(),
@@ -48,35 +56,35 @@ class TrackPublicWebsiteVisitor
                     'period_column' => 'website_visitors_month_start',
                 ],
             ];
-            $lifetimeSessionKey = 'public_website_visitor_counted_'.$tenantId;
+            $lifetimeSessionKey = 'public_website_visitor_counted_'.$sessionScope;
             $countLifetime = ! $request->session()->get($lifetimeSessionKey, false);
             $periodsToCount = [];
 
             foreach ($periods as $name => $period) {
-                $sessionKey = 'public_website_visitor_'.$name.'_'.$tenantId;
+                $sessionKey = 'public_website_visitor_'.$name.'_'.$sessionScope;
                 if ($request->session()->get($sessionKey) !== $period['date']) {
                     $periodsToCount[$name] = $period;
                 }
             }
 
             if ($countLifetime || $periodsToCount !== []) {
-                DB::transaction(function () use ($tenantId, $countLifetime, $periodsToCount): void {
-                    $trackedTenant = Tenant::query()->lockForUpdate()->findOrFail($tenantId);
+                DB::transaction(function () use ($counterClass, $counterId, $countLifetime, $periodsToCount): void {
+                    $trackedCounter = $counterClass::query()->lockForUpdate()->findOrFail($counterId);
 
                     if ($countLifetime) {
-                        $trackedTenant->website_visitors++;
+                        $trackedCounter->website_visitors++;
                     }
 
                     foreach ($periodsToCount as $period) {
-                        if ($trackedTenant->{$period['period_column']}?->toDateString() !== $period['date']) {
-                            $trackedTenant->{$period['count_column']} = 0;
-                            $trackedTenant->{$period['period_column']} = $period['date'];
+                        if ($trackedCounter->{$period['period_column']}?->toDateString() !== $period['date']) {
+                            $trackedCounter->{$period['count_column']} = 0;
+                            $trackedCounter->{$period['period_column']} = $period['date'];
                         }
 
-                        $trackedTenant->{$period['count_column']}++;
+                        $trackedCounter->{$period['count_column']}++;
                     }
 
-                    $trackedTenant->save();
+                    $trackedCounter->save();
                 });
 
                 if ($countLifetime) {
@@ -84,7 +92,7 @@ class TrackPublicWebsiteVisitor
                 }
 
                 foreach ($periodsToCount as $name => $period) {
-                    $request->session()->put('public_website_visitor_'.$name.'_'.$tenantId, $period['date']);
+                    $request->session()->put('public_website_visitor_'.$name.'_'.$sessionScope, $period['date']);
                 }
             }
         }

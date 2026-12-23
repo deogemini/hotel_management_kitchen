@@ -31,9 +31,9 @@ use App\Http\Controllers\WebsiteAdminController;
 use Illuminate\Support\Facades\Route;
 
 // HOTEL TANZANIA platform website: home, hotel directory, page for owners.
-Route::get('/', [PlatformWebsiteController::class, 'home'])->name('platform.home');
-Route::get('/hotels', [PlatformWebsiteController::class, 'hotels'])->name('platform.hotels');
-Route::get('/for-hotels', [PlatformWebsiteController::class, 'forHotels'])->name('platform.for-hotels');
+Route::get('/', [PlatformWebsiteController::class, 'home'])->middleware('public.visitor')->name('platform.home');
+Route::get('/hotels', [PlatformWebsiteController::class, 'hotels'])->middleware('public.visitor')->name('platform.hotels');
+Route::get('/for-hotels', [PlatformWebsiteController::class, 'forHotels'])->middleware('public.visitor')->name('platform.for-hotels');
 Route::get('/sitemap.xml', [PlatformWebsiteController::class, 'sitemap'])->name('platform.sitemap');
 
 // Hotel self-registration: creates a pending organization for a super admin to review.
