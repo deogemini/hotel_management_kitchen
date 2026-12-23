@@ -56,7 +56,7 @@ Route::middleware(['auth', 'platform.admin'])->prefix('platform-admin')->name('p
 });
 
 // Each hotel's public pages, for the organization whose slug is {hotel}.
-Route::prefix('hotels/{hotel}')->middleware('tenant.public')->group(function () {
+Route::prefix('hotels/{hotel}')->middleware(['tenant.public', 'public.visitor'])->group(function () {
     Route::get('/', [PublicWebsiteController::class, 'home'])->name('public.home');
     Route::get('/sitemap.xml', [PublicWebsiteController::class, 'sitemap'])->name('public.sitemap');
     Route::get('/rooms-and-rates', [PublicWebsiteController::class, 'rooms'])->name('public.rooms');

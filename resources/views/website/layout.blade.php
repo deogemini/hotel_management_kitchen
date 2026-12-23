@@ -102,6 +102,25 @@
         </div>
         <div class="footer-bottom wrap">
             <span>© {{ now()->year }} {{ $site['name'] }} · Powered by <a href="{{ route('platform.home') }}">{{ $platformName }}</a></span>
+            @php
+                $visitorTenant = $site['tenant'];
+                $visitorNow = now($visitorTenant?->timezone ?: 'Africa/Dar_es_Salaam');
+                $visitorsToday = $visitorTenant?->website_visitors_today_date?->toDateString() === $visitorNow->toDateString()
+                    ? $visitorTenant->website_visitors_today
+                    : 0;
+                $visitorsThisWeek = $visitorTenant?->website_visitors_week_start?->toDateString() === $visitorNow->copy()->startOfWeek(\Carbon\Carbon::MONDAY)->toDateString()
+                    ? $visitorTenant->website_visitors_this_week
+                    : 0;
+                $visitorsThisMonth = $visitorTenant?->website_visitors_month_start?->toDateString() === $visitorNow->copy()->startOfMonth()->toDateString()
+                    ? $visitorTenant->website_visitors_this_month
+                    : 0;
+            @endphp
+            <span class="visitor-count" aria-label="Website visitors">
+                Visitors: {{ number_format($visitorTenant?->website_visitors ?? 1000) }}
+                · Today: {{ number_format($visitorsToday) }}
+                · This week: {{ number_format($visitorsThisWeek) }}
+                · This month: {{ number_format($visitorsThisMonth) }}
+            </span>
             @if($site['settings']->whatsapp_number)
                 @php($whatsappDigits = preg_replace('/\D+/', '', $site['settings']->whatsapp_number))
                 @if($whatsappDigits)<a class="whatsapp-link" href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener">WhatsApp us ↗</a>@endif

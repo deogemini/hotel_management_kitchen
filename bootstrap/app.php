@@ -40,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,
             'tenant' => \App\Http\Middleware\EnsureTenantMember::class,
             'tenant.public' => \App\Http\Middleware\ResolvePublicTenant::class,
+            'public.visitor' => \App\Http\Middleware\TrackPublicWebsiteVisitor::class,
             'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
         ]);
     })

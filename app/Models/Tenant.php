@@ -45,6 +45,13 @@ class Tenant extends Model
             'approved_at' => 'datetime',
             'rejected_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'website_visitors' => 'integer',
+            'website_visitors_today' => 'integer',
+            'website_visitors_today_date' => 'date',
+            'website_visitors_this_week' => 'integer',
+            'website_visitors_week_start' => 'date',
+            'website_visitors_this_month' => 'integer',
+            'website_visitors_month_start' => 'date',
         ];
     }
 
